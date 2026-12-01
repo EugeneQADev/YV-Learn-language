@@ -74,7 +74,7 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
   </div>
  </div>
  <div class="greeting">Привет! 👋</div>
- <div class="sub">Рассказы из JSON-базы, книги Project Gutenberg, диалоги, фразы, глаголы и карточки.</div>
+ <div class="sub">Рассказы из JSON-базы, книги Project Gutenberg, диалоги, фразы, точные формы V1/V2/V3 и карточки.</div>
  <div class="progress">
   <div class="progressrow"><span>Прогресс</span><b id="progressText">Первый шаг</b></div>
   <div class="bar"><span id="progressBar"></span></div>
@@ -138,7 +138,7 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 
  <div class="section-title">🌐 Бесплатные книги из Project Gutenberg (Gutendex)</div>
  <div class="panel">
-  <p class="muted" style="margin-top:0">Поиск по десяткам тысяч бесплатных книг на английском (Sherlock Holmes, Alice in Wonderland, Jack London и др.) с загрузкой глав в библиотеку.</p>
+  <p class="muted" style="margin-top:0">Поиск по бесплатным книгам на английском (Sherlock Holmes, Alice in Wonderland, Jack London и др.) с загрузкой глав в библиотеку.</p>
   <div class="row">
    <input id="gutenbergQuery" placeholder="Например: Sherlock Holmes, Alice, London, Stevenson...">
    <button type="button" class="primary" onclick="searchGutenberg()" style="flex:0 0 auto">Найти книги</button>
@@ -226,9 +226,9 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 <section id="verbs" class="view">
  <button class="back" onclick="show('home')">← Главная</button>
  <h2>Неправильные глаголы</h2>
- <p class="muted">Золотая полоска под словом в тексте означает неправильный глагол. Здесь собраны формы V1, V2 и V3.</p>
+ <p class="muted">V1 — начальная форма / настоящее время, V2 — прошедшее время (Past Simple), V3 — причастие прошедшего времени (с have/has/had или страдательный залог). Будущее время строится через <b>will + V1</b>.</p>
  <div class="panel">
-  <input id="verbSearch" placeholder="Найти глагол (например: feel, felt, go, went)..." oninput="renderVerbs()">
+  <input id="verbSearch" placeholder="Найти глагол (например: spend, spent, go, went, feel, felt)..." oninput="renderVerbs()">
   <div id="verbList" style="margin-top:12px"></div>
  </div>
 </section>
@@ -255,46 +255,53 @@ function updateSpeed() {
 }
 
 const irregularVerbs = [
-  {v1:"be",v2:"was / were",v3:"been",ru:"быть, находиться"},
-  {v1:"become",v2:"became",v3:"become",ru:"становиться"},
-  {v1:"begin",v2:"began",v3:"begun",ru:"начинать"},
-  {v1:"break",v2:"broke",v3:"broken",ru:"ломать, нарушать"},
-  {v1:"bring",v2:"brought",v3:"brought",ru:"приносить"},
-  {v1:"build",v2:"built",v3:"built",ru:"строить"},
-  {v1:"buy",v2:"bought",v3:"bought",ru:"покупать"},
-  {v1:"choose",v2:"chose",v3:"chosen",ru:"выбирать"},
-  {v1:"come",v2:"came",v3:"come",ru:"приходить"},
-  {v1:"do",v2:"did",v3:"done",ru:"делать"},
-  {v1:"drink",v2:"drank",v3:"drunk",ru:"пить"},
-  {v1:"drive",v2:"drove",v3:"driven",ru:"водить машину, ехать"},
-  {v1:"eat",v2:"ate",v3:"eaten",ru:"есть"},
-  {v1:"feel",v2:"felt",v3:"felt",ru:"чувствовать"},
-  {v1:"find",v2:"found",v3:"found",ru:"находить"},
-  {v1:"get",v2:"got",v3:"got / gotten",ru:"получать, становиться"},
-  {v1:"give",v2:"gave",v3:"given",ru:"давать"},
-  {v1:"go",v2:"went",v3:"gone",ru:"идти, ехать"},
-  {v1:"have",v2:"had",v3:"had",ru:"иметь"},
-  {v1:"hear",v2:"heard",v3:"heard",ru:"слышать"},
-  {v1:"keep",v2:"kept",v3:"kept",ru:"хранить, держать"},
-  {v1:"know",v2:"knew",v3:"known",ru:"знать"},
-  {v1:"leave",v2:"left",v3:"left",ru:"уходить, оставлять"},
-  {v1:"make",v2:"made",v3:"made",ru:"делать, создавать"},
-  {v1:"meet",v2:"met",v3:"met",ru:"встречать"},
-  {v1:"read",v2:"read",v3:"read",ru:"читать"},
-  {v1:"say",v2:"said",v3:"said",ru:"говорить, сказать"},
-  {v1:"see",v2:"saw",v3:"seen",ru:"видеть"},
-  {v1:"spend",v2:"spent",v3:"spent",ru:"тратить (время/деньги)"},
-  {v1:"take",v2:"took",v3:"taken",ru:"брать"},
-  {v1:"think",v2:"thought",v3:"thought",ru:"думать"},
-  {v1:"write",v2:"wrote",v3:"written",ru:"писать"}
+  {v1:"be",v2:"was / were",v3:"been",ru1:"быть, находиться",ru2:"был(-а/-и), находился(-ась)",ru3:"бывший, находившийся"},
+  {v1:"become",v2:"became",v3:"become",ru1:"становиться",ru2:"стал(-а/-и)",ru3:"ставший"},
+  {v1:"begin",v2:"began",v3:"begun",ru1:"начинать",ru2:"начал(-а/-и)",ru3:"начатый / начавший"},
+  {v1:"break",v2:"broke",v3:"broken",ru1:"ломать, нарушать",ru2:"сломал(-а/-и), нарушил(-а/-и)",ru3:"сломанный, нарушенный"},
+  {v1:"bring",v2:"brought",v3:"brought",ru1:"приносить",ru2:"принёс(-ла/-ли)",ru3:"принесённый / принёсший"},
+  {v1:"build",v2:"built",v3:"built",ru1:"строить",ru2:"построил(-а/-и)",ru3:"построенный / построивший"},
+  {v1:"buy",v2:"bought",v3:"bought",ru1:"покупать",ru2:"купил(-а/-и)",ru3:"купленный / купивший"},
+  {v1:"choose",v2:"chose",v3:"chosen",ru1:"выбирать",ru2:"выбрал(-а/-и)",ru3:"выбранный / выбравший"},
+  {v1:"come",v2:"came",v3:"come",ru1:"приходить",ru2:"пришёл(-ла/-ли)",ru3:"пришедший"},
+  {v1:"do",v2:"did",v3:"done",ru1:"делать",ru2:"сделал(-а/-и)",ru3:"сделанный / сделавший"},
+  {v1:"drink",v2:"drank",v3:"drunk",ru1:"пить",ru2:"выпил(-а/-и)",ru3:"выпитый / выпивший"},
+  {v1:"drive",v2:"drove",v3:"driven",ru1:"водить машину, ехать",ru2:"вёл машину, поехал(-а/-и)",ru3:"управляемый / поехавший"},
+  {v1:"eat",v2:"ate",v3:"eaten",ru1:"есть",ru2:"съел(-а/-и)",ru3:"съеденный / съевший"},
+  {v1:"feel",v2:"felt",v3:"felt",ru1:"чувствовать",ru2:"почувствовал(-а/-и)",ru3:"почувствовавший / ощущаемый"},
+  {v1:"find",v2:"found",v3:"found",ru1:"находить",ru2:"нашёл(-ла/-ли)",ru3:"найденный / нашедший"},
+  {v1:"get",v2:"got",v3:"got / gotten",ru1:"получать, становиться",ru2:"получил(-а/-и), стал(-а/-и)",ru3:"полученный / получивший"},
+  {v1:"give",v2:"gave",v3:"given",ru1:"давать",ru2:"дал(-а/-и)",ru3:"данный / давший"},
+  {v1:"go",v2:"went",v3:"gone",ru1:"идти, ехать",ru2:"пошёл(-ла/-ли), поехал(-а/-и)",ru3:"ушедший / уехавший"},
+  {v1:"have",v2:"had",v3:"had",ru1:"иметь",ru2:"имел(-а/-и)",ru3:"имевший"},
+  {v1:"hear",v2:"heard",v3:"heard",ru1:"слышать",ru2:"услышал(-а/-и)",ru3:"услышанный / услышавший"},
+  {v1:"keep",v2:"kept",v3:"kept",ru1:"хранить, держать",ru2:"сохранил(-а/-и), держал(-а/-и)",ru3:"сохранённый / державший"},
+  {v1:"know",v2:"knew",v3:"known",ru1:"знать",ru2:"знал(-а/-и)",ru3:"известный / знавший"},
+  {v1:"leave",v2:"left",v3:"left",ru1:"уходить, оставлять",ru2:"ушёл(-ла/-ли), оставил(-а/-и)",ru3:"оставленный / ушедший"},
+  {v1:"make",v2:"made",v3:"made",ru1:"делать, создавать",ru2:"сделал(-а/-и), создал(-а/-и)",ru3:"сделанный, созданный"},
+  {v1:"meet",v2:"met",v3:"met",ru1:"встречать",ru2:"встретил(-а/-и)",ru3:"встреченный / встретивший"},
+  {v1:"read",v2:"read",v3:"read",ru1:"читать",ru2:"прочитал(-а/-и)",ru3:"прочитанный / прочитавший"},
+  {v1:"say",v2:"said",v3:"said",ru1:"говорить, сказать",ru2:"сказал(-а/-и)",ru3:"сказанный / сказавший"},
+  {v1:"see",v2:"saw",v3:"seen",ru1:"видеть",ru2:"увидел(-а/-и)",ru3:"увиденный / увидевший"},
+  {v1:"spend",v2:"spent",v3:"spent",ru1:"тратить (время/деньги)",ru2:"потратил(-а/-и)",ru3:"потраченный / потративший"},
+  {v1:"take",v2:"took",v3:"taken",ru1:"брать",ru2:"взял(-а/-и)",ru3:"взятый / взявший"},
+  {v1:"think",v2:"thought",v3:"thought",ru1:"думать",ru2:"подумал(-а/-и)",ru3:"подумавший / обдуманный"},
+  {v1:"write",v2:"wrote",v3:"written",ru1:"писать",ru2:"написал(-а/-и)",ru3:"написанный / написавший"}
 ];
 
-const formToVerb = {};
+const formMatches = {};
 irregularVerbs.forEach(item => {
-  [item.v1, item.v2, item.v3].forEach(group => {
-    group.split('/').forEach(part => {
+  const slots = [
+    { slot: "V1", ru: item.ru1, raw: item.v1 },
+    { slot: "V2", ru: item.ru2, raw: item.v2 },
+    { slot: "V3", ru: item.ru3, raw: item.v3 }
+  ];
+  slots.forEach(s => {
+    s.raw.split("/").forEach(part => {
       const clean = part.trim().toLowerCase();
-      if (clean && !formToVerb[clean]) formToVerb[clean] = item;
+      if (!clean) return;
+      if (!formMatches[clean]) formMatches[clean] = [];
+      formMatches[clean].push({ verb: item, slot: s.slot, ru: s.ru });
     });
   });
 });
@@ -308,8 +315,7 @@ const baseDict = {
   "often":"часто","usually":"обычно","sometimes":"иногда","early":"рано","late":"поздно",
   "home":"дом / домой","work":"работа / работать","city":"город","park":"парк",
   "book":"книга","story":"история","habit":"привычка","change":"изменение","life":"жизнь",
-  "used":"раньше","used to":"раньше делал(а)","felt":"почувствовал(а)",
-  "felt much calmer":"почувствовал(а) себя намного спокойнее","calmer":"спокойнее",
+  "used":"раньше","used to":"раньше делал(а)","calmer":"спокойнее",
   "please":"пожалуйста","coffee":"кофе","tea":"чай","order":"заказ / заказывать",
   "flight":"рейс","hotel":"отель","room":"комната","ticket":"билет","train":"поезд"
 };
@@ -375,8 +381,8 @@ const dialogsCatalog = [
 
 const quizData = [
   {q:"When I was a child, I ___ wake up late.",opts:["used to","am used to","using to"],ok:0,why:"«Used to + глагол» описывает регулярную привычку в прошлом."},
-  {q:"Yesterday evening Dan ___ much calmer.",opts:["feel","felt","feeling"],ok:1,why:"«Felt» — вторая форма (V2) неправильного глагола feel для прошедшего времени."},
-  {q:"She ___ a new habit last month.",opts:["make","made","making"],ok:1,why:"«Made» — форма Past Simple (V2) от глагола make."}
+  {q:"Yesterday evening Dan ___ much calmer.",opts:["feel","felt","feeling"],ok:1,why:"«Felt» — вторая форма (V2, прошедшее время) неправильного глагола feel."},
+  {q:"She ___ a new habit last month.",opts:["make","made","making"],ok:1,why:"«Made» — форма Past Simple (V2, прошедшее время) от глагола make."}
 ];
 
 let jsonStories = [];
@@ -599,10 +605,10 @@ function renderStory() {
     if (/^[A-Za-z']+$/.test(tok)) {
       const idx = wordCounter++;
       wordTokens.push({ idx, text: tok });
-      const verb = formToVerb[tok.toLowerCase()];
+      const isIrreg = Boolean(formMatches[tok.toLowerCase()]);
       const inRange = (rangeStartIdx !== null && rangeEndIdx !== null && idx >= Math.min(rangeStartIdx, rangeEndIdx) && idx <= Math.max(rangeStartIdx, rangeEndIdx))
         || (rangeStartIdx !== null && rangeEndIdx === null && idx === rangeStartIdx);
-      const cls = ['word', verb ? 'irregular' : '', inRange ? 'in-range' : ''].filter(Boolean).join(' ');
+      const cls = ['word', isIrreg ? 'irregular' : '', inRange ? 'in-range' : ''].filter(Boolean).join(' ');
       return `<button type="button" class="${cls}" onclick="onWordClick(${idx})">${tok}</button>`;
     }
     return tok.replace(/</g, '<');
@@ -635,18 +641,33 @@ function onWordClick(idx) {
 function showSingleWord(word, targetId) {
   const dict = getDict();
   const lower = word.toLowerCase();
-  const verb = formToVerb[lower];
-  const tr = dict[lower] || (verb ? `${verb.ru} (форма «${word}»)` : 'Перевод можно добавить в словарь');
+  const matches = formMatches[lower] || [];
+  const primary = matches[0];
+  const verb = primary?.verb;
+
+  let tr = dict[lower] || (primary ? `${primary.ru} (${primary.slot}: «${word}»)` : 'Перевод можно добавить в словарь');
+  if (!dict[lower] && matches.length > 1) {
+    const altSlots = matches.map(m => `${m.slot}: ${m.ru}`).join(' · ');
+    tr = `${altSlots} (форма «${word}» — зависит от контекста)`;
+  }
+
   const safe = word.replace(/'/g, "\\'");
 
   let verbBlock = '';
   if (verb) {
-    verbBlock = `<div class="muted" style="margin-top:8px"><b>Неправильный глагол:</b> V1 <b>${verb.v1}</b> · V2 <b>${verb.v2}</b> · V3 <b>${verb.v3}</b> (${verb.ru})</div>`;
+    verbBlock = `
+      <div class="muted" style="margin-top:8px;line-height:1.6">
+        <b>Формы глагола:</b><br>
+        • <b>V1 (${verb.v1})</b> — ${verb.ru1}<br>
+        • <b>V2 (${verb.v2})</b> — ${verb.ru2}<br>
+        • <b>V3 (${verb.v3})</b> — ${verb.ru3} (причастие; будущее время: will + ${verb.v1})
+      </div>
+    `;
   }
 
   document.getElementById(targetId).innerHTML = `
     <b>${word}</b>
-    <div style="font-size:18px;color:#183d32;margin:5px 0">${tr}</div>
+    <div style="font-size:17px;color:#183d32;margin:5px 0">${tr}</div>
     ${verbBlock}
     <div class="row">
       <button type="button" class="secondary" onclick="saveItem('${safe}','${tr.replace(/'/g,"\\'")}')">＋ Сохранить</button>
@@ -661,7 +682,7 @@ function showPhraseTranslation(phrase) {
   const direct = dict[lower];
   const wordByWord = phrase.split(/\s+/).map(w => {
     const k = w.toLowerCase();
-    return dict[k] || formToVerb[k]?.ru || w;
+    return dict[k] || formMatches[k]?.[0]?.ru || w;
   }).join(' · ');
   const translationText = direct || `По словам: ${wordByWord}`;
   const safePhrase = phrase.replace(/'/g, "\\'");
@@ -813,11 +834,21 @@ function saveCurrentCard() {
 function renderVerbs() {
   const q = (document.getElementById('verbSearch')?.value || '').trim().toLowerCase();
   const filtered = irregularVerbs.filter(v =>
-    v.v1.toLowerCase().includes(q) || v.v2.toLowerCase().includes(q) || v.v3.toLowerCase().includes(q) || v.ru.toLowerCase().includes(q)
+    v.v1.toLowerCase().includes(q) || v.v2.toLowerCase().includes(q) || v.v3.toLowerCase().includes(q) ||
+    v.ru1.toLowerCase().includes(q) || v.ru2.toLowerCase().includes(q) || v.ru3.toLowerCase().includes(q)
   );
   document.getElementById('verbList').innerHTML = filtered.map(v => {
     const safe = `${v.v1}, ${v.v2}, ${v.v3}`.replace(/'/g, "\\'");
-    return `<div class="example"><div><b>${v.v1}</b> — <b>${v.v2}</b> — <b>${v.v3}</b><br><span class="muted">${v.ru}</span></div><button type="button" class="secondary" style="padding:6px 9px" onclick="speak('${safe}')">🔊</button></div>`;
+    return `
+      <div class="example">
+        <div>
+          <b>V1: ${v.v1}</b> — ${v.ru1}<br>
+          <b>V2: ${v.v2}</b> — ${v.ru2}<br>
+          <b>V3: ${v.v3}</b> — ${v.ru3}
+        </div>
+        <button type="button" class="secondary" style="padding:6px 9px" onclick="speak('${safe}')">🔊</button>
+      </div>
+    `;
   }).join('');
 }
 
