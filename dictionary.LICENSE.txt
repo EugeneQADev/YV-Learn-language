@@ -1,0 +1,3 @@
+dictionary.json is derived from the Mueller English-Russian dictionary (mueller7),
+Copyright (C) 1996 S. Starostin, 1999-2000 E.S. Cymbalyuk, licensed under the GNU GPL v2.
+Entries were shortened (first meanings only) for use in this app.
