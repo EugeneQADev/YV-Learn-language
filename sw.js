@@ -1,5 +1,5 @@
-const CACHE = 'my-english-gh-v1';
-const FILES = ['./', './index.html', './manifest.json'];
+const CACHE = 'my-english-gh-v3';
+const FILES = ['./', './index.html', './manifest.json', './stories.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
