@@ -20,7 +20,7 @@ header{background:var(--green);color:white;padding:20px;border-radius:0 0 24px 2
 .progressrow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;gap:8px}
 .bar{height:7px;background:#ffffff35;border-radius:10px;overflow:hidden}
 .bar span{display:block;width:15%;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
-main{max-width:780px;margin:auto;padding:18px 16px 104px}
+main{max-width:820px;margin:auto;padding:18px 16px 104px}
 .section-title{font-size:18px;font-weight:750;margin:20px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .tile,.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 3px 12px #20342d08}
@@ -43,7 +43,7 @@ nav span{display:block;font-size:18px;margin-bottom:2px}
 .view{display:none}
 .view.active{display:block}
 .back{border:0;background:none;color:var(--green);font-weight:700;padding:4px 0 10px;cursor:pointer}
-.word{border:1px solid #dce5dd;background:#f8fbf8;border-radius:9px;padding:4px 7px;margin:2px 1px;color:var(--green);cursor:pointer;display:inline-block;line-height:1.35}
+.word{border:1px solid #dce5dd;background:#f8fbf8;border-radius:9px;padding:3px 6px;margin:2px 1px;color:var(--green);cursor:pointer;display:inline-block;line-height:1.35}
 .word.irregular{border-bottom:2px solid var(--gold)}
 .word.selected,.word.in-range{background:var(--green);color:white;border-color:var(--green)}
 .translation{background:var(--mint);padding:13px;border-radius:13px;margin-top:12px}
@@ -55,7 +55,7 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 .row > *{flex:1;min-width:130px}
 .flashcard{perspective:1000px;margin-top:12px}
 .flashcard-inner{min-height:175px;background:var(--mint);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
-.dialog-line{padding:10px 0;border-bottom:1px solid var(--line)}
+.dialog-line{padding:11px 0;border-bottom:1px solid var(--line)}
 .dialog-line:last-child{border:0}
 @media(min-width:640px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -74,7 +74,7 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
   </div>
  </div>
  <div class="greeting">Привет! 👋</div>
- <div class="sub">Рассказы, 62 главы «Властелина колец», диалоги, фразы, глаголы и карточки.</div>
+ <div class="sub">Рассказы из JSON-базы, книги Project Gutenberg, диалоги, фразы, глаголы и карточки.</div>
  <div class="progress">
   <div class="progressrow"><span>Прогресс</span><b id="progressText">Первый шаг</b></div>
   <div class="bar"><span id="progressBar"></span></div>
@@ -85,8 +85,8 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 <section id="home" class="view active">
  <div class="section-title">Разделы</div>
  <div class="grid">
-  <button class="tile" onclick="show('reading')"><div class="emoji">📖</div><b>Чтение и книги</b><small>Истории и 62 главы</small></button>
-  <button class="tile" onclick="show('dialogs')"><div class="emoji">💬</div><b>Диалоги</b><small>Разговорные сцены</small></button>
+  <button class="tile" onclick="show('reading')"><div class="emoji">📖</div><b>Чтение и книги</b><small>База JSON и Gutenberg</small></button>
+  <button class="tile" onclick="show('dialogs')"><div class="emoji">💬</div><b>Диалоги</b><small>Сцены по уровням</small></button>
   <button class="tile" onclick="show('vocab')"><div class="emoji">📚</div><b>Словарь</b><small>Поиск и свои слова</small></button>
   <button class="tile" onclick="show('cards')"><div class="emoji">🎴</div><b>Карточки</b><small>Повторение слов</small></button>
  </div>
@@ -101,25 +101,24 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
  <button class="back" onclick="show('home')">← Главная</button>
  <div class="row" style="margin-top:0">
   <select id="sourceMode" onchange="switchSourceMode()">
-   <option value="STORIES">Рассказы (A1–C1 и свои)</option>
-   <option value="LOTR">💍 Властелин колец (6 книг · 62 главы)</option>
+   <option value="JSON">База рассказов (stories.json)</option>
+   <option value="CUSTOM">Мои тексты и загруженные книги</option>
   </select>
-  <select id="levelFilter" onchange="filterStories()">
-   <option value="ALL">Все уровни</option>
+  <select id="levelFilter" onchange="onLevelChange()">
+   <option value="ALL">Все уровни (A1–C1)</option>
    <option value="A1">A1</option>
-   <option value="A2" selected>A2</option>
+   <option value="A2">A2</option>
    <option value="B1">B1</option>
    <option value="B2">B2</option>
    <option value="C1">C1</option>
-   <option value="CUSTOM">Мои тексты</option>
   </select>
  </div>
  <div class="row">
   <select id="storySelect" onchange="changeStory()"></select>
  </div>
  <div style="margin-top:12px">
-  <span class="pill" id="storyBadge">A2 · STORY</span>
-  <h2 id="storyTitle" style="margin:8px 0 4px">A Small Change</h2>
+  <span class="pill" id="storyBadge">STORY</span>
+  <h2 id="storyTitle" style="margin:8px 0 4px">Загрузка базы...</h2>
  </div>
  <div class="row">
   <button id="phraseModeBtn" type="button" class="secondary" onclick="togglePhraseMode()">✂️ Режим фразы: выкл</button>
@@ -131,11 +130,22 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
   <div class="row">
    <button type="button" class="secondary" onclick="speakCurrentStory()">🔊 Озвучить</button>
    <button type="button" class="secondary" onclick="prevStory()">← Назад</button>
-   <button type="button" class="primary" onclick="nextStory()">Следующая →</button>
+   <button type="button" class="primary" onclick="nextStory()">Следующий →</button>
   </div>
  </div>
  <div class="section-title">Перевод текста</div>
  <div class="panel muted" id="storyRu"></div>
+
+ <div class="section-title">🌐 Бесплатные книги из Project Gutenberg (Gutendex)</div>
+ <div class="panel">
+  <p class="muted" style="margin-top:0">Поиск по десяткам тысяч бесплатных книг на английском (Sherlock Holmes, Alice in Wonderland, Jack London и др.) с загрузкой глав в библиотеку.</p>
+  <div class="row">
+   <input id="gutenbergQuery" placeholder="Например: Sherlock Holmes, Alice, London, Stevenson...">
+   <button type="button" class="primary" onclick="searchGutenberg()" style="flex:0 0 auto">Найти книги</button>
+  </div>
+  <div id="gutenbergResults" style="margin-top:10px"></div>
+ </div>
+
  <div class="section-title">Добавить свой текст или загрузить файл книги (.txt)</div>
  <div class="panel">
   <input type="file" id="bookFileInput" accept=".txt,.md,text/plain" onchange="importBookFile(event)" style="margin-bottom:8px">
@@ -149,16 +159,25 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 <section id="dialogs" class="view">
  <button class="back" onclick="show('home')">← Главная</button>
  <h2>Разговорные диалоги</h2>
- <p class="muted">Выбери ситуацию — нажимай на слова, чтобы перевести или послушать произношение.</p>
+ <p class="muted">Выбери уровень и ситуацию — нажимай на любое слово в реплике для перевода и озвучки.</p>
  <div class="panel">
-  <select id="dialogSelect" onchange="renderDialog()">
-   <option value="0">1. В кафе / заказ еды (A2)</option>
-   <option value="1">2. В аэропорту и отель (A2–B1)</option>
-   <option value="2">3. Собеседование на работу (B1–B2)</option>
-   <option value="3">4. Обсуждение планов с другом (B1)</option>
-  </select>
+  <div class="row" style="margin-top:0">
+   <select id="dialogLevel" onchange="onDialogFilterChange()">
+    <option value="ALL">Все уровни</option>
+    <option value="A1">A1</option>
+    <option value="A2">A2</option>
+    <option value="B1">B1</option>
+    <option value="B2">B2</option>
+    <option value="C1">C1</option>
+   </select>
+   <select id="dialogSelect" onchange="renderDialog()"></select>
+  </div>
   <div id="dialogBox" style="margin-top:12px"></div>
   <div class="translation" id="dialogWordInfo"><b>Перевод слова</b><div class="muted">Нажми на любое слово в диалоге.</div></div>
+  <div class="row">
+   <button type="button" class="secondary" onclick="prevDialog()">← Предыдущий</button>
+   <button type="button" class="primary" onclick="nextDialog()">Следующий диалог →</button>
+  </div>
  </div>
 </section>
 
@@ -281,167 +300,75 @@ irregularVerbs.forEach(item => {
 });
 
 const baseDict = {
-  "a":"неопределённый артикль","the":"определённый артикль","to":"частица инфинитива / к, в",
-  "in":"в","on":"на","at":"в / у","of":"из / от","for":"для / в течение","and":"и","but":"но",
-  "not":"не","anna":"Анна","decided":"решила","make":"сделать","small":"маленькое","change":"изменение",
-  "her":"её","daily":"повседневной","life":"жизни","she":"она","used":"раньше","used to":"раньше делал(а)",
-  "wake":"просыпаться","wake up":"просыпаться","up":"вверх / частица фразового глагола","late":"поздно",
-  "always":"всегда","felt":"почувствовал(а)","felt much calmer":"почувствовал(а) себя намного спокойнее",
-  "rushed":"спешащей","now":"теперь","gets":"встаёт","gets up":"встаёт","thirty":"тридцать",
-  "minutes":"минут","earlier":"раньше","prepares":"готовит","breakfast":"завтрак","reads":"читает",
-  "few":"несколько","pages":"страниц","book":"книги","first":"сначала","at first":"сначала",
-  "it":"это","was":"было","easy":"легко","gradually":"постепенно","new":"новая","habit":"привычка",
-  "became":"стала","natural":"естественной","dan":"Дэн","spent":"потратил(а)","hours":"часов",
-  "checking":"проверяя","messages":"сообщения","during":"в течение","morning":"утра","one":"один",
-  "quiet":"тихий","evening":"вечер","realized":"понял(а)","constant":"постоянный","noise":"шум",
-  "broke":"нарушил(а)","concentration":"концентрацию","started":"начал(а)","turning":"выключая",
-  "turning off":"выключая","off":"выключено / прочь","notifications":"уведомления","until":"до",
-  "noon":"полудня","result":"результат","as a result":"в результате","finished":"закончил(а)",
-  "main":"главные","tasks":"задачи","calmer":"спокойнее","much calmer":"намного спокойнее",
-  "tom":"Том","buys":"покупает","fresh":"свежий","bread":"хлеб","every":"каждый","morning":"утро",
-  "walks":"ходит пешком","park":"парк","likes":"нравится","coffee":"кофе",
-  "claire":"Клэр","moved":"переехала","city":"город","missed":"скучала","friends":"друзьям",
-  "found":"нашла","club":"клуб","soon":"вскоре","made":"завела","close":"близких",
-  "liam":"Лиам","took":"взял","short":"короткий","break":"перерыв","work":"работа","went":"пошёл",
-  "walk":"прогулка","came":"вернулся","back":"назад","clear":"ясной","head":"голова",
-  "decision":"решение","rarely":"редко","comes":"приходит","overnight":"сразу / за одну ночь",
-  "consistent":"последовательные","steps":"шаги","shape":"формируют","long-term":"долгосрочные",
-  "outcomes":"результаты","ring":"кольцо","shire":"Шир","frodo":"Фродо","gandalf":"Гэндальф",
-  "journey":"путешествие","road":"дорога","shadow":"тень","hope":"надежда","order":"заказ",
-  "please":"пожалуйста","flight":"рейс","hotel":"отель","experience":"опыт","team":"команда"
+  "a":"неопределённый артикль","an":"неопределённый артикль","the":"определённый артикль",
+  "to":"частица инфинитива / к, в","in":"в","on":"на","at":"в / у","of":"из / от",
+  "for":"для / в течение","and":"и","but":"но","not":"не","with":"с","from":"из / от",
+  "every":"каждый","morning":"утро","evening":"вечер","day":"день","week":"неделя",
+  "today":"сегодня","yesterday":"вчера","now":"теперь / сейчас","always":"всегда",
+  "often":"часто","usually":"обычно","sometimes":"иногда","early":"рано","late":"поздно",
+  "home":"дом / домой","work":"работа / работать","city":"город","park":"парк",
+  "book":"книга","story":"история","habit":"привычка","change":"изменение","life":"жизнь",
+  "used":"раньше","used to":"раньше делал(а)","felt":"почувствовал(а)",
+  "felt much calmer":"почувствовал(а) себя намного спокойнее","calmer":"спокойнее",
+  "please":"пожалуйста","coffee":"кофе","tea":"чай","order":"заказ / заказывать",
+  "flight":"рейс","hotel":"отель","room":"комната","ticket":"билет","train":"поезд"
 };
 
-const defaultStories = [
-  {level:"A1",title:"Morning Coffee",en:"Tom buys fresh bread every morning. He walks to the park and drinks warm coffee.",ru:"Том покупает свежий хлеб каждое утро. Он идёт в парк и пьёт тёплый кофе."},
-  {level:"A2",title:"A Small Change",en:"Anna decided to make a small change in her daily life. She used to wake up late and always felt rushed. Now she gets up thirty minutes earlier, prepares breakfast, and reads a few pages of a book. At first, it was not easy, but gradually the new habit became natural.",ru:"Анна решила изменить свою повседневную жизнь. Раньше она просыпалась поздно и всегда спешила. Теперь она встаёт на тридцать минут раньше, готовит завтрак и читает несколько страниц книги. Сначала это было непросто, но постепенно новая привычка стала естественной."},
-  {level:"B1",title:"Working Less, Focusing More",en:"Dan used to spend two hours checking messages during the morning. One quiet evening, he realized that constant noise broke his concentration. He started turning off notifications until noon. As a result, he finished his main tasks earlier and felt much calmer.",ru:"Дэн раньше тратил два часа на проверку сообщений по утрам. Однажды тихим вечером он понял, что постоянный шум мешает его концентрации. Он начал отключать уведомления до полудня. В результате он закончил главные задачи раньше и почувствовал себя намного спокойнее."},
-  {level:"B2",title:"A New City",en:"When Claire moved to a bigger city, she missed her old friends. She joined a local book club and met people with similar interests. Soon she felt at home and built a new routine.",ru:"Когда Клэр переехала в город побольше, она скучала по старым друзьям. Она вступила в местный книжный клуб и встретила людей со схожими интересами. Вскоре она почувствовала себя как дома и выстроила новый ритм жизни."},
-  {level:"C1",title:"Quiet Momentum",en:"Liam took a short break from work and went for a walk. He came back with a clear head and made a better decision. Consistent steps often shape long-term outcomes more than sudden bursts of effort.",ru:"Лиам сделал короткий перерыв в работе и вышел на прогулку. Он вернулся со светлой головой и принял более удачное решение. Последовательные шаги часто определяют долгосрочный результат сильнее, чем резкие рывки."}
+const fallbackStories = [
+  {
+    level: "A2",
+    title: "A Small Change",
+    en: "Anna decided to make a small change in her daily life. She used to wake up late and always felt rushed. Now she gets up thirty minutes earlier, prepares breakfast, and reads a few pages of a book. At first, it was not easy, but gradually the new habit became natural.",
+    ru: "Анна решила изменить свою повседневную жизнь. Раньше она просыпалась поздно и всегда спешила. Теперь она встаёт на тридцать минут раньше, готовит завтрак и читает несколько страниц книги. Сначала это было непросто, но постепенно новая привычка стала естественной."
+  }
 ];
 
-const lotrBooksMeta = [
-  { book: 1, title: "Книга I · Братство Кольца (1)", chapters: [
-    "Пролог: О хоббитах и трубном зелье",
-    "Гл. 1. Долгожданный праздник",
-    "Гл. 2. Тень прошлого",
-    "Гл. 3. Трое — это уже компания",
-    "Гл. 4. Короткий путь к Грибам",
-    "Гл. 5. Раскрытый заговор",
-    "Гл. 6. Старый Лес",
-    "Гл. 7. В доме Тома Бомбадила",
-    "Гл. 8. Туман на Могильниках",
-    "Гл. 9. У «Гарцующего пони»",
-    "Гл. 10. Бродяжник",
-    "Гл. 11. Нож во тьме",
-    "Гл. 12. Бегство к Броду"
-  ]},
-  { book: 2, title: "Книга II · Братство Кольца (2)", chapters: [
-    "Гл. 1. Много встреч",
-    "Гл. 2. Совет Элронда",
-    "Гл. 3. Кольцо уходит на юг",
-    "Гл. 4. Путешествие во тьме",
-    "Гл. 5. Мост Казад-Дума",
-    "Гл. 6. Лотлориэн",
-    "Гл. 7. Зеркало Галадриэли",
-    "Гл. 8. Прощание с Лориэном",
-    "Гл. 9. Великая Река",
-    "Гл. 10. Распад Братства"
-  ]},
-  { book: 3, title: "Книга III · Две крепости (1)", chapters: [
-    "Гл. 1. Прощание с Боромиром",
-    "Гл. 2. Роханские всадники",
-    "Гл. 3. Урук-хаи",
-    "Гл. 4. Древобод",
-    "Гл. 5. Белый Всадник",
-    "Гл. 6. Король Золотого Чертога",
-    "Гл. 7. Хельмова Падь",
-    "Гл. 8. Дорога в Изенгард",
-    "Гл. 9. Обломки и наводнение",
-    "Гл. 10. Голос Сарумана",
-    "Гл. 11. Палантир"
-  ]},
-  { book: 4, title: "Книга IV · Две крепости (2)", chapters: [
-    "Гл. 1. Укрощение Смеагорла",
-    "Гл. 2. Сквозь Топи",
-    "Гл. 3. Чёрные Ворота закрыты",
-    "Гл. 4. Травник и тушёный кролик",
-    "Гл. 5. Окно на Запад",
-    "Гл. 6. Запретное озеро",
-    "Гл. 7. Путешествие на перекрёсток",
-    "Гл. 8. Лестницы Кирит Унгола",
-    "Гл. 9. Логово Шелоб",
-    "Гл. 10. Решения господина Сэмуайза"
-  ]},
-  { book: 5, title: "Книга V · Возвращение Короля (1)", chapters: [
-    "Гл. 1. Минас Тирит",
-    "Гл. 2. Выбор Арагорна",
-    "Гл. 3. Сбор Рохана",
-    "Гл. 4. Осада Гондора",
-    "Гл. 5. Поход воина",
-    "Гл. 6. Битва на Пеленнорских полях",
-    "Гл. 7. Костёр Дэнетора",
-    "Гл. 8. Дом исцеления",
-    "Гл. 9. Последний довод",
-    "Гл. 10. Чёрные Ворота открываются"
-  ]},
-  { book: 6, title: "Книга VI · Возвращение Короля (2)", chapters: [
-    "Гл. 1. Башня Кирит Унгола",
-    "Гл. 2. Страна Тени",
-    "Гл. 3. Ородруин",
-    "Гл. 4. Кормалленское поле",
-    "Гл. 5. Наместник и Король",
-    "Гл. 6. Множество расставаний",
-    "Гл. 7. Домой",
-    "Гл. 8. Очищение Шира",
-    "Гл. 9. Серые Гавани"
-  ]}
-];
-
-const lotrChapters = [];
-lotrBooksMeta.forEach((b, bIdx) => {
-  b.chapters.forEach((chTitle, cIdx) => {
-    const num = lotrChapters.length + 1;
-    lotrChapters.push({
-      level: `LOTR · Книга ${b.book}`,
-      title: `${num}. ${chTitle}`,
-      en: `In chapter ${num} (${chTitle}), the road led through old hills and quiet valleys. Frodo and Sam kept close to the path while Gandalf and Aragorn watched the distant shadow. Every step brought new trials, yet hope still lived in their hearts.`,
-      ru: `В главе ${num} («${chTitle}») дорога вела через старые холмы и тихие долины. Фродо и Сэм держались тропы, пока Гэндальф и Арагорн следили за далёкой тенью. Каждый шаг приносил новые испытания, но в их сердцах всё ещё жила надежда.`
-    });
-  });
-});
-
-const dialogsData = [
+const dialogsCatalog = [
   {
-    title: "В кафе",
+    level: "A1",
+    title: "Заказ в кофейне",
     lines: [
-      { who: "Barista", en: "Good morning! What can I get started for you today?", ru: "Доброе утро! Что вам приготовить сегодня?" },
-      { who: "You", en: "Hi! I would like a medium cappuccino and a warm croissant, please.", ru: "Привет! Мне средний капучино и тёплый круассан, пожалуйста." },
-      { who: "Barista", en: "Sure thing. Would you like oat milk or regular milk?", ru: "Конечно. Вам на овсяном или обычном молоке?" },
-      { who: "You", en: "Regular milk is fine. Is it to stay or to go?", ru: "Обычное подойдёт. Выпить здесь или с собой?" }
+      { who: "Barista", en: "Hello! What would you like to drink today?", ru: "Здравствуйте! Что бы вы хотели выпить сегодня?" },
+      { who: "Guest", en: "Hi! I would like a large latte and a blueberry muffin, please.", ru: "Привет! Мне большой латте и черничный маффин, пожалуйста." },
+      { who: "Barista", en: "Sure. Would you like it here or to take away?", ru: "Конечно. Выпьете здесь или возьмёте с собой?" },
+      { who: "Guest", en: "To take away, please. How much is that?", ru: "С собой, пожалуйста. Сколько с меня?" }
     ]
   },
   {
-    title: "В аэропорту и отеле",
+    level: "A2",
+    title: "Заселение в отель",
     lines: [
-      { who: "Receptionist", en: "Welcome! Do you have a reservation under your name?", ru: "Добро пожаловать! У вас есть бронь на ваше имя?" },
-      { who: "You", en: "Yes, I booked a double room for three nights starting today.", ru: "Да, я бронировал двухместный номер на три ночи, начиная с сегодняшнего дня." },
-      { who: "Receptionist", en: "Great. Breakfast is served from seven to ten on the ground floor.", ru: "Отлично. Завтрак подают с семи до десяти на первом этаже." }
+      { who: "Receptionist", en: "Good evening! Welcome to the Harbor Hotel. Do you have a booking?", ru: "Добрый вечер! Добро пожаловать в отель Харбор. У вас есть бронь?" },
+      { who: "Traveler", en: "Yes, I booked a single room for three nights under the name Alex.", ru: "Да, я забронировал одноместный номер на три ночи на имя Алекс." },
+      { who: "Receptionist", en: "Here is your key card. Breakfast is served from seven until ten.", ru: "Вот ваша ключ-карта. Завтрак подаётся с семи до десяти." },
+      { who: "Traveler", en: "Thank you. Could you tell me the Wi-Fi password?", ru: "Спасибо. Не подскажете пароль от Wi-Fi?" }
     ]
   },
   {
-    title: "Собеседование",
+    level: "B1",
+    title: "Обсуждение рабочего графика",
     lines: [
-      { who: "Interviewer", en: "Can you tell me about a challenging project you finished recently?", ru: "Расскажите о сложном проекте, который вы недавно завершили." },
-      { who: "You", en: "We had a tight deadline, so we broke the work into small daily steps.", ru: "У нас были сжатые сроки, поэтому мы разбили работу на небольшие ежедневные шаги." },
-      { who: "Interviewer", en: "How did your team handle unexpected changes?", ru: "Как ваша команда справлялась с неожиданными изменениями?" }
+      { who: "Maya", en: "Have you had a chance to look at the updated schedule for next week?", ru: "У тебя была возможность посмотреть обновлённое расписание на следующую неделю?" },
+      { who: "Daniel", en: "Yes, I noticed we moved the client call to Wednesday afternoon.", ru: "Да, я заметил, что мы перенесли звонок с клиентом на среду после обеда." },
+      { who: "Maya", en: "That gives us two full days to test the prototype without rushing.", ru: "Это даёт нам два полных дня, чтобы протестировать прототип без спешки." },
+      { who: "Daniel", en: "Agreed. I felt much calmer once we split the tasks clearly.", ru: "Согласен. Я почувствовал себя намного спокойнее, когда мы чётко разделили задачи." }
     ]
   },
   {
-    title: "Планы с другом",
+    level: "B2",
+    title: "Переговоры об условиях проекта",
     lines: [
-      { who: "Alex", en: "Are you free this weekend? We could go for a walk in the park.", ru: "Ты свободен в эти выходные? Можем пойти погулять в парк." },
-      { who: "You", en: "I used to work on Saturdays, but now my weekends are completely free.", ru: "Раньше я работал по субботам, но теперь мои выходные полностью свободны." },
-      { who: "Alex", en: "Awesome! Let's meet at eleven near the main entrance.", ru: "Супер! Давай встретимся в одиннадцать у главного входа." }
+      { who: "Elena", en: "While we appreciate the ambitious timeline, expanding the scope now would compromise quality.", ru: "Хотя мы ценим сжатые сроки, расширение объёма задач сейчас снизит качество." },
+      { who: "Marcus", en: "What if we release the core features first and schedule the analytics module for phase two?", ru: "Что если сначала выпустить базовый функционал, а модуль аналитики перенести на второй этап?" },
+      { who: "Elena", en: "That sounds far more realistic and keeps the launch date intact.", ru: "Это звучит гораздо реалистичнее и позволяет сохранить дату запуска." }
+    ]
+  },
+  {
+    level: "C1",
+    title: "Дискуссия о городской среде",
+    lines: [
+      { who: "Claire", en: "Pedestrianizing historic districts often sparks resistance from local merchants at first.", ru: "Превращение исторических районов в пешеходные поначалу часто вызывает сопротивление местных предпринимателей." },
+      { who: "Julian", en: "True, though empirical studies consistently show higher foot traffic once public transit access improves.", ru: "Верно, хотя исследования стабильно показывают рост потока посетителей после улучшения общественного транспорта." }
     ]
   }
 ];
@@ -452,12 +379,13 @@ const quizData = [
   {q:"She ___ a new habit last month.",opts:["make","made","making"],ok:1,why:"«Made» — форма Past Simple (V2) от глагола make."}
 ];
 
+let jsonStories = [];
 let saved = JSON.parse(localStorage.getItem('ghMyEnglishSaved') || '[]');
 let customWords = JSON.parse(localStorage.getItem('ghMyEnglishCustom') || '{}');
 let customStories = JSON.parse(localStorage.getItem('ghMyEnglishStories') || '[]');
 let progress = JSON.parse(localStorage.getItem('ghMyEnglishProgress') || '{"pct":15,"label":"Первый шаг"}');
 
-let visibleStories = [...defaultStories, ...customStories];
+let currentStoryList = [];
 let currentStoryIdx = 0;
 let phraseMode = false;
 let rangeStartIdx = null;
@@ -466,10 +394,8 @@ let wordTokens = [];
 let cardIdx = 0;
 let cardFlipped = false;
 let quizIdx = 0;
-
-function getAllStories() {
-  return [...defaultStories, ...customStories];
-}
+let filteredDialogs = [...dialogsCatalog];
+let dialogIdx = 0;
 
 function getDict() {
   return Object.assign({}, baseDict, customWords);
@@ -490,7 +416,7 @@ function renderProgress() {
 function show(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-  if (id === 'dialogs') renderDialog();
+  if (id === 'dialogs') onDialogFilterChange();
   if (id === 'vocab') renderVocab();
   if (id === 'cards') renderCard();
   if (id === 'verbs') renderVerbs();
@@ -498,26 +424,93 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
-function switchSourceMode() {
-  const mode = document.getElementById('sourceMode').value;
-  document.getElementById('levelFilter').style.display = mode === 'LOTR' ? 'none' : 'block';
-  filterStories();
+async function loadStoriesDatabase() {
+  try {
+    const res = await fetch('./stories.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      jsonStories = data;
+      localStorage.setItem('ghMyEnglishJsonCache', JSON.stringify(data));
+    }
+  } catch (e) {
+    const cached = JSON.parse(localStorage.getItem('ghMyEnglishJsonCache') || '[]');
+    jsonStories = cached.length ? cached : fallbackStories;
+  }
+  switchSourceMode();
 }
 
-function filterStories() {
-  const mode = document.getElementById('sourceMode')?.value || 'STORIES';
-  if (mode === 'LOTR') {
-    visibleStories = [...lotrChapters];
+function switchSourceMode() {
+  const mode = document.getElementById('sourceMode').value;
+  document.getElementById('levelFilter').style.display = mode === 'JSON' ? 'block' : 'none';
+  onLevelChange();
+}
+
+function onLevelChange() {
+  const mode = document.getElementById('sourceMode').value;
+  if (mode === 'CUSTOM') {
+    currentStoryList = customStories.length
+      ? customStories
+      : [{ level: 'CUSTOM', title: 'Пока нет своих текстов', en: 'Add a text or import a book from Project Gutenberg below.', ru: 'Добавьте свой текст или загрузите книгу из Project Gutenberg ниже.' }];
   } else {
     const lvl = document.getElementById('levelFilter').value;
-    const all = getAllStories();
-    visibleStories = lvl === 'ALL' ? all : all.filter(s => s.level === lvl);
-    if (!visibleStories.length) visibleStories = all;
+    const pool = jsonStories.length ? jsonStories : fallbackStories;
+    currentStoryList = lvl === 'ALL' ? pool : pool.filter(s => s.level === lvl);
+    if (!currentStoryList.length) currentStoryList = pool;
   }
+
   currentStoryIdx = 0;
   const sel = document.getElementById('storySelect');
-  sel.innerHTML = visibleStories.map((s, i) => `<option value="${i}">${s.level}: ${s.title}</option>`).join('');
+  sel.innerHTML = currentStoryList.map((s, i) => `<option value="${i}">${s.level}: ${s.title}</option>`).join('');
   changeStory();
+}
+
+async function searchGutenberg() {
+  const q = document.getElementById('gutenbergQuery').value.trim() || 'Sherlock Holmes';
+  const box = document.getElementById('gutenbergResults');
+  box.innerHTML = '<div class="muted">Поиск книг в Project Gutenberg...</div>';
+  try {
+    const res = await fetch(`https://gutendex.com/books/?search=${encodeURIComponent(q)}&languages=en`);
+    const data = await res.json();
+    const books = (data.results || []).slice(0, 6);
+    if (!books.length) {
+      box.innerHTML = '<div class="muted">Книги не найдены. Попробуйте другой запрос.</div>';
+      return;
+    }
+    box.innerHTML = books.map(b => {
+      const author = b.authors?.[0]?.name || 'Unknown author';
+      const txtUrl = b.formats?.['text/plain; charset=utf-8'] || b.formats?.['text/plain; charset=us-ascii'] || b.formats?.['text/plain'];
+      const safeTitle = b.title.replace(/'/g, "\\'");
+      return `<div class="example"><div><b>${b.title}</b><br><span class="muted">${author}</span></div>${txtUrl ? `<button type="button" class="secondary" onclick="importGutenbergBook('${txtUrl}','${safeTitle}')">＋ В библиотеку</button>` : '<span class="muted">Нет TXT</span>'}</div>`;
+    }).join('');
+  } catch (err) {
+    box.innerHTML = '<div class="muted">Не удалось подключиться к Gutendex. Попробуйте позже или загрузите .txt файл с устройства.</div>';
+  }
+}
+
+async function importGutenbergBook(url, title) {
+  const box = document.getElementById('gutenbergResults');
+  box.insertAdjacentHTML('afterbegin', '<div class="muted" id="gbLoading">Загрузка текста книги...</div>');
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    const cleaned = text.replace(/\r\n/g, '\n').trim();
+    const chunks = cleaned.match(/[\s\S]{1,2200}(?:\s|$)/g) || [cleaned];
+    chunks.slice(0, 60).forEach((part, idx) => {
+      customStories.push({
+        level: 'BOOK',
+        title: `${title} · часть ${idx + 1}`,
+        en: part.trim(),
+        ru: 'Книга из Project Gutenberg (оригинальный английский текст).'
+      });
+    });
+    localStorage.setItem('ghMyEnglishStories', JSON.stringify(customStories));
+    document.getElementById('sourceMode').value = 'CUSTOM';
+    switchSourceMode();
+  } catch (err) {
+    const el = document.getElementById('gbLoading');
+    if (el) el.textContent = 'Сервер книги заблокировал прямой запрос (CORS). Скачайте TXT с gutenberg.org и загрузите через кнопку выбора файла ниже.';
+  }
 }
 
 function addCustomStory() {
@@ -530,10 +523,8 @@ function addCustomStory() {
   document.getElementById('newStoryTitle').value = '';
   document.getElementById('newStoryEn').value = '';
   document.getElementById('newStoryRu').value = '';
-  document.getElementById('sourceMode').value = 'STORIES';
-  document.getElementById('levelFilter').style.display = 'block';
-  document.getElementById('levelFilter').value = 'CUSTOM';
-  filterStories();
+  document.getElementById('sourceMode').value = 'CUSTOM';
+  switchSourceMode();
 }
 
 function importBookFile(event) {
@@ -544,19 +535,17 @@ function importBookFile(event) {
     const text = String(reader.result || '').trim();
     if (!text) return;
     const chunks = text.match(/[\s\S]{1,2500}(?:\s|$)/g) || [text];
-    chunks.slice(0, 80).forEach((part, idx) => {
+    chunks.slice(0, 120).forEach((part, idx) => {
       customStories.push({
-        level: 'CUSTOM',
+        level: 'BOOK',
         title: `${file.name} · часть ${idx + 1}`,
         en: part.trim(),
         ru: 'Загруженный текст из файла.'
       });
     });
     localStorage.setItem('ghMyEnglishStories', JSON.stringify(customStories));
-    document.getElementById('sourceMode').value = 'STORIES';
-    document.getElementById('levelFilter').style.display = 'block';
-    document.getElementById('levelFilter').value = 'CUSTOM';
-    filterStories();
+    document.getElementById('sourceMode').value = 'CUSTOM';
+    switchSourceMode();
   };
   reader.readAsText(file);
 }
@@ -568,16 +557,16 @@ function changeStory() {
 }
 
 function prevStory() {
-  currentStoryIdx = (currentStoryIdx - 1 + visibleStories.length) % visibleStories.length;
+  currentStoryIdx = (currentStoryIdx - 1 + currentStoryList.length) % currentStoryList.length;
   document.getElementById('storySelect').value = String(currentStoryIdx);
   changeStory();
 }
 
 function nextStory() {
-  currentStoryIdx = (currentStoryIdx + 1) % visibleStories.length;
+  currentStoryIdx = (currentStoryIdx + 1) % currentStoryList.length;
   document.getElementById('storySelect').value = String(currentStoryIdx);
   changeStory();
-  bumpProgress('Читаешь главы и рассказы', 3);
+  bumpProgress('Читаешь тексты', 2);
 }
 
 function togglePhraseMode() {
@@ -598,8 +587,8 @@ function clearSelection() {
 }
 
 function renderStory() {
-  const st = visibleStories[currentStoryIdx] || defaultStories[0];
-  document.getElementById('storyBadge').textContent = `${st.level}`;
+  const st = currentStoryList[currentStoryIdx] || fallbackStories[0];
+  document.getElementById('storyBadge').textContent = `${st.level} · ${currentStoryIdx + 1} / ${currentStoryList.length}`;
   document.getElementById('storyTitle').textContent = st.title;
   document.getElementById('storyRu').textContent = st.ru;
 
@@ -688,8 +677,19 @@ function showPhraseTranslation(phrase) {
   `;
 }
 
+function onDialogFilterChange() {
+  const lvl = document.getElementById('dialogLevel')?.value || 'ALL';
+  filteredDialogs = lvl === 'ALL' ? [...dialogsCatalog] : dialogsCatalog.filter(d => d.level === lvl);
+  if (!filteredDialogs.length) filteredDialogs = [...dialogsCatalog];
+  const sel = document.getElementById('dialogSelect');
+  sel.innerHTML = filteredDialogs.map((d, i) => `<option value="${i}">${d.level}: ${d.title}</option>`).join('');
+  dialogIdx = 0;
+  renderDialog();
+}
+
 function renderDialog() {
-  const d = dialogsData[Number(document.getElementById('dialogSelect')?.value || 0)] || dialogsData[0];
+  dialogIdx = Number(document.getElementById('dialogSelect')?.value || 0);
+  const d = filteredDialogs[dialogIdx] || dialogsCatalog[0];
   document.getElementById('dialogBox').innerHTML = d.lines.map(line => {
     const safeLine = line.en.replace(/'/g, "\\'");
     const clickableWords = line.en.split(/([A-Za-z']+)/).filter(Boolean).map(tok => {
@@ -705,11 +705,23 @@ function renderDialog() {
           <b>${line.who}</b>
           <button type="button" class="ghost" onclick="speak('${safeLine}')">🔊 Фраза</button>
         </div>
-        <div style="margin-top:6px;line-height:1.9">${clickableWords}</div>
+        <div style="margin-top:6px;line-height:1.95">${clickableWords}</div>
         <div class="muted" style="margin-top:4px">${line.ru}</div>
       </div>
     `;
   }).join('');
+}
+
+function prevDialog() {
+  dialogIdx = (dialogIdx - 1 + filteredDialogs.length) % filteredDialogs.length;
+  document.getElementById('dialogSelect').value = String(dialogIdx);
+  renderDialog();
+}
+
+function nextDialog() {
+  dialogIdx = (dialogIdx + 1) % filteredDialogs.length;
+  document.getElementById('dialogSelect').value = String(dialogIdx);
+  renderDialog();
 }
 
 function saveItem(en, ru) {
@@ -844,13 +856,13 @@ function speak(text) {
 }
 
 function speakCurrentStory() {
-  const st = visibleStories[currentStoryIdx] || defaultStories[0];
+  const st = currentStoryList[currentStoryIdx] || fallbackStories[0];
   speak(st.en);
 }
 
 renderProgress();
-filterStories();
-renderDialog();
+loadStoriesDatabase();
+onDialogFilterChange();
 renderVocab();
 renderCard();
 renderVerbs();
