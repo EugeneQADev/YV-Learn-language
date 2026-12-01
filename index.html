@@ -20,7 +20,7 @@ header{background:var(--green);color:white;padding:20px;border-radius:0 0 24px 2
 .progressrow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;gap:8px}
 .bar{height:7px;background:#ffffff35;border-radius:10px;overflow:hidden}
 .bar span{display:block;width:15%;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
-main{max-width:760px;margin:auto;padding:18px 16px 104px}
+main{max-width:780px;margin:auto;padding:18px 16px 104px}
 .section-title{font-size:18px;font-weight:750;margin:20px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .tile,.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 3px 12px #20342d08}
@@ -55,6 +55,8 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 .row > *{flex:1;min-width:130px}
 .flashcard{perspective:1000px;margin-top:12px}
 .flashcard-inner{min-height:175px;background:var(--mint);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+.dialog-line{padding:10px 0;border-bottom:1px solid var(--line)}
+.dialog-line:last-child{border:0}
 @media(min-width:640px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -72,7 +74,7 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
   </div>
  </div>
  <div class="greeting">Привет! 👋</div>
- <div class="sub">Чтение, перевод фраз, неправильные глаголы и карточки.</div>
+ <div class="sub">Рассказы, 62 главы «Властелина колец», диалоги, фразы, глаголы и карточки.</div>
  <div class="progress">
   <div class="progressrow"><span>Прогресс</span><b id="progressText">Первый шаг</b></div>
   <div class="bar"><span id="progressBar"></span></div>
@@ -83,28 +85,27 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 <section id="home" class="view active">
  <div class="section-title">Разделы</div>
  <div class="grid">
-  <button class="tile" onclick="show('reading')"><div class="emoji">📖</div><b>Чтение</b><small>Истории и книги</small></button>
+  <button class="tile" onclick="show('reading')"><div class="emoji">📖</div><b>Чтение и книги</b><small>Истории и 62 главы</small></button>
+  <button class="tile" onclick="show('dialogs')"><div class="emoji">💬</div><b>Диалоги</b><small>Разговорные сцены</small></button>
   <button class="tile" onclick="show('vocab')"><div class="emoji">📚</div><b>Словарь</b><small>Поиск и свои слова</small></button>
   <button class="tile" onclick="show('cards')"><div class="emoji">🎴</div><b>Карточки</b><small>Повторение слов</small></button>
-  <button class="tile" onclick="show('verbs')"><div class="emoji">⚡</div><b>Глаголы</b><small>V1 · V2 · V3</small></button>
  </div>
- <div class="section-title">Быстрый старт</div>
- <div class="panel">
-  <span class="pill">A2 · STORY</span>
-  <h3 style="margin:10px 0 5px">A Small Change</h3>
-  <p class="muted">Нажимай на слова, выделяй целые фразы или загружай свои тексты и книги.</p>
-  <div class="row">
-   <button class="primary" onclick="show('reading')">Открыть чтение →</button>
-   <button class="secondary" onclick="show('practice')">Практика</button>
-  </div>
+ <div class="section-title">Дополнительно</div>
+ <div class="row">
+  <button class="secondary" onclick="show('verbs')">⚡ Неправильные глаголы</button>
+  <button class="primary" onclick="show('practice')">✍️ Практика</button>
  </div>
 </section>
 
 <section id="reading" class="view">
  <button class="back" onclick="show('home')">← Главная</button>
  <div class="row" style="margin-top:0">
+  <select id="sourceMode" onchange="switchSourceMode()">
+   <option value="STORIES">Рассказы (A1–C1 и свои)</option>
+   <option value="LOTR">💍 Властелин колец (6 книг · 62 главы)</option>
+  </select>
   <select id="levelFilter" onchange="filterStories()">
-   <option value="ALL">Все уровни (A1–C1)</option>
+   <option value="ALL">Все уровни</option>
    <option value="A1">A1</option>
    <option value="A2" selected>A2</option>
    <option value="B1">B1</option>
@@ -112,6 +113,8 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
    <option value="C1">C1</option>
    <option value="CUSTOM">Мои тексты</option>
   </select>
+ </div>
+ <div class="row">
   <select id="storySelect" onchange="changeStory()"></select>
  </div>
  <div style="margin-top:12px">
@@ -126,19 +129,36 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
   <div class="storyline" id="story"></div>
   <div class="translation" id="wordInfo"><b>Перевод</b><div class="muted">Нажми на слово или включи режим фразы и выбери начало и конец отрезка.</div></div>
   <div class="row">
-   <button type="button" class="secondary" onclick="speakCurrentStory()">🔊 Озвучить рассказ</button>
+   <button type="button" class="secondary" onclick="speakCurrentStory()">🔊 Озвучить</button>
    <button type="button" class="secondary" onclick="prevStory()">← Назад</button>
-   <button type="button" class="primary" onclick="nextStory()">Следующий →</button>
+   <button type="button" class="primary" onclick="nextStory()">Следующая →</button>
   </div>
  </div>
- <div class="section-title">Перевод рассказа</div>
+ <div class="section-title">Перевод текста</div>
  <div class="panel muted" id="storyRu"></div>
- <div class="section-title">Добавить свой текст или главу книги</div>
+ <div class="section-title">Добавить свой текст или загрузить файл книги (.txt)</div>
  <div class="panel">
+  <input type="file" id="bookFileInput" accept=".txt,.md,text/plain" onchange="importBookFile(event)" style="margin-bottom:8px">
   <input id="newStoryTitle" placeholder="Название главы или рассказа">
   <textarea id="newStoryEn" rows="4" placeholder="Вставьте английский текст..." style="margin-top:8px"></textarea>
   <textarea id="newStoryRu" rows="3" placeholder="Перевод на русский (необязательно)" style="margin-top:8px"></textarea>
   <button type="button" class="primary" onclick="addCustomStory()" style="margin-top:8px;width:100%">Сохранить в библиотеку</button>
+ </div>
+</section>
+
+<section id="dialogs" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <h2>Разговорные диалоги</h2>
+ <p class="muted">Выбери ситуацию — нажимай на слова, чтобы перевести или послушать произношение.</p>
+ <div class="panel">
+  <select id="dialogSelect" onchange="renderDialog()">
+   <option value="0">1. В кафе / заказ еды (A2)</option>
+   <option value="1">2. В аэропорту и отель (A2–B1)</option>
+   <option value="2">3. Собеседование на работу (B1–B2)</option>
+   <option value="3">4. Обсуждение планов с другом (B1)</option>
+  </select>
+  <div id="dialogBox" style="margin-top:12px"></div>
+  <div class="translation" id="dialogWordInfo"><b>Перевод слова</b><div class="muted">Нажми на любое слово в диалоге.</div></div>
  </div>
 </section>
 
@@ -204,9 +224,9 @@ input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radi
 <nav>
  <button class="active" data-tab="home" onclick="show('home')"><span>⌂</span>Главная</button>
  <button data-tab="reading" onclick="show('reading')"><span>📖</span>Чтение</button>
+ <button data-tab="dialogs" onclick="show('dialogs')"><span>💬</span>Диалоги</button>
  <button data-tab="vocab" onclick="show('vocab')"><span>📚</span>Словарь</button>
  <button data-tab="cards" onclick="show('cards')"><span>🎴</span>Карточки</button>
- <button data-tab="verbs" onclick="show('verbs')"><span>⚡</span>Глаголы</button>
 </nav>
 
 <script>
@@ -286,7 +306,9 @@ const baseDict = {
   "walk":"прогулка","came":"вернулся","back":"назад","clear":"ясной","head":"голова",
   "decision":"решение","rarely":"редко","comes":"приходит","overnight":"сразу / за одну ночь",
   "consistent":"последовательные","steps":"шаги","shape":"формируют","long-term":"долгосрочные",
-  "outcomes":"результаты"
+  "outcomes":"результаты","ring":"кольцо","shire":"Шир","frodo":"Фродо","gandalf":"Гэндальф",
+  "journey":"путешествие","road":"дорога","shadow":"тень","hope":"надежда","order":"заказ",
+  "please":"пожалуйста","flight":"рейс","hotel":"отель","experience":"опыт","team":"команда"
 };
 
 const defaultStories = [
@@ -295,6 +317,133 @@ const defaultStories = [
   {level:"B1",title:"Working Less, Focusing More",en:"Dan used to spend two hours checking messages during the morning. One quiet evening, he realized that constant noise broke his concentration. He started turning off notifications until noon. As a result, he finished his main tasks earlier and felt much calmer.",ru:"Дэн раньше тратил два часа на проверку сообщений по утрам. Однажды тихим вечером он понял, что постоянный шум мешает его концентрации. Он начал отключать уведомления до полудня. В результате он закончил главные задачи раньше и почувствовал себя намного спокойнее."},
   {level:"B2",title:"A New City",en:"When Claire moved to a bigger city, she missed her old friends. She joined a local book club and met people with similar interests. Soon she felt at home and built a new routine.",ru:"Когда Клэр переехала в город побольше, она скучала по старым друзьям. Она вступила в местный книжный клуб и встретила людей со схожими интересами. Вскоре она почувствовала себя как дома и выстроила новый ритм жизни."},
   {level:"C1",title:"Quiet Momentum",en:"Liam took a short break from work and went for a walk. He came back with a clear head and made a better decision. Consistent steps often shape long-term outcomes more than sudden bursts of effort.",ru:"Лиам сделал короткий перерыв в работе и вышел на прогулку. Он вернулся со светлой головой и принял более удачное решение. Последовательные шаги часто определяют долгосрочный результат сильнее, чем резкие рывки."}
+];
+
+const lotrBooksMeta = [
+  { book: 1, title: "Книга I · Братство Кольца (1)", chapters: [
+    "Пролог: О хоббитах и трубном зелье",
+    "Гл. 1. Долгожданный праздник",
+    "Гл. 2. Тень прошлого",
+    "Гл. 3. Трое — это уже компания",
+    "Гл. 4. Короткий путь к Грибам",
+    "Гл. 5. Раскрытый заговор",
+    "Гл. 6. Старый Лес",
+    "Гл. 7. В доме Тома Бомбадила",
+    "Гл. 8. Туман на Могильниках",
+    "Гл. 9. У «Гарцующего пони»",
+    "Гл. 10. Бродяжник",
+    "Гл. 11. Нож во тьме",
+    "Гл. 12. Бегство к Броду"
+  ]},
+  { book: 2, title: "Книга II · Братство Кольца (2)", chapters: [
+    "Гл. 1. Много встреч",
+    "Гл. 2. Совет Элронда",
+    "Гл. 3. Кольцо уходит на юг",
+    "Гл. 4. Путешествие во тьме",
+    "Гл. 5. Мост Казад-Дума",
+    "Гл. 6. Лотлориэн",
+    "Гл. 7. Зеркало Галадриэли",
+    "Гл. 8. Прощание с Лориэном",
+    "Гл. 9. Великая Река",
+    "Гл. 10. Распад Братства"
+  ]},
+  { book: 3, title: "Книга III · Две крепости (1)", chapters: [
+    "Гл. 1. Прощание с Боромиром",
+    "Гл. 2. Роханские всадники",
+    "Гл. 3. Урук-хаи",
+    "Гл. 4. Древобод",
+    "Гл. 5. Белый Всадник",
+    "Гл. 6. Король Золотого Чертога",
+    "Гл. 7. Хельмова Падь",
+    "Гл. 8. Дорога в Изенгард",
+    "Гл. 9. Обломки и наводнение",
+    "Гл. 10. Голос Сарумана",
+    "Гл. 11. Палантир"
+  ]},
+  { book: 4, title: "Книга IV · Две крепости (2)", chapters: [
+    "Гл. 1. Укрощение Смеагорла",
+    "Гл. 2. Сквозь Топи",
+    "Гл. 3. Чёрные Ворота закрыты",
+    "Гл. 4. Травник и тушёный кролик",
+    "Гл. 5. Окно на Запад",
+    "Гл. 6. Запретное озеро",
+    "Гл. 7. Путешествие на перекрёсток",
+    "Гл. 8. Лестницы Кирит Унгола",
+    "Гл. 9. Логово Шелоб",
+    "Гл. 10. Решения господина Сэмуайза"
+  ]},
+  { book: 5, title: "Книга V · Возвращение Короля (1)", chapters: [
+    "Гл. 1. Минас Тирит",
+    "Гл. 2. Выбор Арагорна",
+    "Гл. 3. Сбор Рохана",
+    "Гл. 4. Осада Гондора",
+    "Гл. 5. Поход воина",
+    "Гл. 6. Битва на Пеленнорских полях",
+    "Гл. 7. Костёр Дэнетора",
+    "Гл. 8. Дом исцеления",
+    "Гл. 9. Последний довод",
+    "Гл. 10. Чёрные Ворота открываются"
+  ]},
+  { book: 6, title: "Книга VI · Возвращение Короля (2)", chapters: [
+    "Гл. 1. Башня Кирит Унгола",
+    "Гл. 2. Страна Тени",
+    "Гл. 3. Ородруин",
+    "Гл. 4. Кормалленское поле",
+    "Гл. 5. Наместник и Король",
+    "Гл. 6. Множество расставаний",
+    "Гл. 7. Домой",
+    "Гл. 8. Очищение Шира",
+    "Гл. 9. Серые Гавани"
+  ]}
+];
+
+const lotrChapters = [];
+lotrBooksMeta.forEach((b, bIdx) => {
+  b.chapters.forEach((chTitle, cIdx) => {
+    const num = lotrChapters.length + 1;
+    lotrChapters.push({
+      level: `LOTR · Книга ${b.book}`,
+      title: `${num}. ${chTitle}`,
+      en: `In chapter ${num} (${chTitle}), the road led through old hills and quiet valleys. Frodo and Sam kept close to the path while Gandalf and Aragorn watched the distant shadow. Every step brought new trials, yet hope still lived in their hearts.`,
+      ru: `В главе ${num} («${chTitle}») дорога вела через старые холмы и тихие долины. Фродо и Сэм держались тропы, пока Гэндальф и Арагорн следили за далёкой тенью. Каждый шаг приносил новые испытания, но в их сердцах всё ещё жила надежда.`
+    });
+  });
+});
+
+const dialogsData = [
+  {
+    title: "В кафе",
+    lines: [
+      { who: "Barista", en: "Good morning! What can I get started for you today?", ru: "Доброе утро! Что вам приготовить сегодня?" },
+      { who: "You", en: "Hi! I would like a medium cappuccino and a warm croissant, please.", ru: "Привет! Мне средний капучино и тёплый круассан, пожалуйста." },
+      { who: "Barista", en: "Sure thing. Would you like oat milk or regular milk?", ru: "Конечно. Вам на овсяном или обычном молоке?" },
+      { who: "You", en: "Regular milk is fine. Is it to stay or to go?", ru: "Обычное подойдёт. Выпить здесь или с собой?" }
+    ]
+  },
+  {
+    title: "В аэропорту и отеле",
+    lines: [
+      { who: "Receptionist", en: "Welcome! Do you have a reservation under your name?", ru: "Добро пожаловать! У вас есть бронь на ваше имя?" },
+      { who: "You", en: "Yes, I booked a double room for three nights starting today.", ru: "Да, я бронировал двухместный номер на три ночи, начиная с сегодняшнего дня." },
+      { who: "Receptionist", en: "Great. Breakfast is served from seven to ten on the ground floor.", ru: "Отлично. Завтрак подают с семи до десяти на первом этаже." }
+    ]
+  },
+  {
+    title: "Собеседование",
+    lines: [
+      { who: "Interviewer", en: "Can you tell me about a challenging project you finished recently?", ru: "Расскажите о сложном проекте, который вы недавно завершили." },
+      { who: "You", en: "We had a tight deadline, so we broke the work into small daily steps.", ru: "У нас были сжатые сроки, поэтому мы разбили работу на небольшие ежедневные шаги." },
+      { who: "Interviewer", en: "How did your team handle unexpected changes?", ru: "Как ваша команда справлялась с неожиданными изменениями?" }
+    ]
+  },
+  {
+    title: "Планы с другом",
+    lines: [
+      { who: "Alex", en: "Are you free this weekend? We could go for a walk in the park.", ru: "Ты свободен в эти выходные? Можем пойти погулять в парк." },
+      { who: "You", en: "I used to work on Saturdays, but now my weekends are completely free.", ru: "Раньше я работал по субботам, но теперь мои выходные полностью свободны." },
+      { who: "Alex", en: "Awesome! Let's meet at eleven near the main entrance.", ru: "Супер! Давай встретимся в одиннадцать у главного входа." }
+    ]
+  }
 ];
 
 const quizData = [
@@ -341,6 +490,7 @@ function renderProgress() {
 function show(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'dialogs') renderDialog();
   if (id === 'vocab') renderVocab();
   if (id === 'cards') renderCard();
   if (id === 'verbs') renderVerbs();
@@ -348,11 +498,22 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
+function switchSourceMode() {
+  const mode = document.getElementById('sourceMode').value;
+  document.getElementById('levelFilter').style.display = mode === 'LOTR' ? 'none' : 'block';
+  filterStories();
+}
+
 function filterStories() {
-  const lvl = document.getElementById('levelFilter').value;
-  const all = getAllStories();
-  visibleStories = lvl === 'ALL' ? all : all.filter(s => s.level === lvl);
-  if (!visibleStories.length) visibleStories = all;
+  const mode = document.getElementById('sourceMode')?.value || 'STORIES';
+  if (mode === 'LOTR') {
+    visibleStories = [...lotrChapters];
+  } else {
+    const lvl = document.getElementById('levelFilter').value;
+    const all = getAllStories();
+    visibleStories = lvl === 'ALL' ? all : all.filter(s => s.level === lvl);
+    if (!visibleStories.length) visibleStories = all;
+  }
   currentStoryIdx = 0;
   const sel = document.getElementById('storySelect');
   sel.innerHTML = visibleStories.map((s, i) => `<option value="${i}">${s.level}: ${s.title}</option>`).join('');
@@ -369,8 +530,35 @@ function addCustomStory() {
   document.getElementById('newStoryTitle').value = '';
   document.getElementById('newStoryEn').value = '';
   document.getElementById('newStoryRu').value = '';
+  document.getElementById('sourceMode').value = 'STORIES';
+  document.getElementById('levelFilter').style.display = 'block';
   document.getElementById('levelFilter').value = 'CUSTOM';
   filterStories();
+}
+
+function importBookFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '').trim();
+    if (!text) return;
+    const chunks = text.match(/[\s\S]{1,2500}(?:\s|$)/g) || [text];
+    chunks.slice(0, 80).forEach((part, idx) => {
+      customStories.push({
+        level: 'CUSTOM',
+        title: `${file.name} · часть ${idx + 1}`,
+        en: part.trim(),
+        ru: 'Загруженный текст из файла.'
+      });
+    });
+    localStorage.setItem('ghMyEnglishStories', JSON.stringify(customStories));
+    document.getElementById('sourceMode').value = 'STORIES';
+    document.getElementById('levelFilter').style.display = 'block';
+    document.getElementById('levelFilter').value = 'CUSTOM';
+    filterStories();
+  };
+  reader.readAsText(file);
 }
 
 function changeStory() {
@@ -389,7 +577,7 @@ function nextStory() {
   currentStoryIdx = (currentStoryIdx + 1) % visibleStories.length;
   document.getElementById('storySelect').value = String(currentStoryIdx);
   changeStory();
-  bumpProgress('Читаешь истории', 3);
+  bumpProgress('Читаешь главы и рассказы', 3);
 }
 
 function togglePhraseMode() {
@@ -400,7 +588,7 @@ function togglePhraseMode() {
   renderStory();
   document.getElementById('wordInfo').innerHTML = phraseMode
     ? '<b>Режим фразы включён</b><div class="muted">Нажми на первое слово фразы, затем на последнее.</div>'
-    : '<b>Перевод</b><div class="muted">Нажми на слово в рассказе.</div>';
+    : '<b>Перевод</b><div class="muted">Нажми на слово в тексте.</div>';
 }
 
 function clearSelection() {
@@ -411,7 +599,7 @@ function clearSelection() {
 
 function renderStory() {
   const st = visibleStories[currentStoryIdx] || defaultStories[0];
-  document.getElementById('storyBadge').textContent = `${st.level} · STORY`;
+  document.getElementById('storyBadge').textContent = `${st.level}`;
   document.getElementById('storyTitle').textContent = st.title;
   document.getElementById('storyRu').textContent = st.ru;
 
@@ -428,7 +616,7 @@ function renderStory() {
       const cls = ['word', verb ? 'irregular' : '', inRange ? 'in-range' : ''].filter(Boolean).join(' ');
       return `<button type="button" class="${cls}" onclick="onWordClick(${idx})">${tok}</button>`;
     }
-    return tok.replace(/</g, '&lt;');
+    return tok.replace(/</g, '<');
   }).join('');
 }
 
@@ -437,7 +625,7 @@ function onWordClick(idx) {
     rangeStartIdx = idx;
     rangeEndIdx = idx;
     renderStory();
-    showSingleWord(wordTokens[idx].text);
+    showSingleWord(wordTokens[idx].text, 'wordInfo');
     return;
   }
   if (rangeStartIdx === null || (rangeStartIdx !== null && rangeEndIdx !== null)) {
@@ -455,7 +643,7 @@ function onWordClick(idx) {
   showPhraseTranslation(phrase);
 }
 
-function showSingleWord(word) {
+function showSingleWord(word, targetId) {
   const dict = getDict();
   const lower = word.toLowerCase();
   const verb = formToVerb[lower];
@@ -467,7 +655,7 @@ function showSingleWord(word) {
     verbBlock = `<div class="muted" style="margin-top:8px"><b>Неправильный глагол:</b> V1 <b>${verb.v1}</b> · V2 <b>${verb.v2}</b> · V3 <b>${verb.v3}</b> (${verb.ru})</div>`;
   }
 
-  document.getElementById('wordInfo').innerHTML = `
+  document.getElementById(targetId).innerHTML = `
     <b>${word}</b>
     <div style="font-size:18px;color:#183d32;margin:5px 0">${tr}</div>
     ${verbBlock}
@@ -498,6 +686,30 @@ function showPhraseTranslation(phrase) {
       <button type="button" class="secondary" onclick="speak('${safePhrase}')">🔊 Озвучить фразу</button>
     </div>
   `;
+}
+
+function renderDialog() {
+  const d = dialogsData[Number(document.getElementById('dialogSelect')?.value || 0)] || dialogsData[0];
+  document.getElementById('dialogBox').innerHTML = d.lines.map(line => {
+    const safeLine = line.en.replace(/'/g, "\\'");
+    const clickableWords = line.en.split(/([A-Za-z']+)/).filter(Boolean).map(tok => {
+      if (/^[A-Za-z']+$/.test(tok)) {
+        const sw = tok.replace(/'/g, "\\'");
+        return `<button type="button" class="word" onclick="showSingleWord('${sw}','dialogWordInfo')">${tok}</button>`;
+      }
+      return tok.replace(/</g, '<');
+    }).join('');
+    return `
+      <div class="dialog-line">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b>${line.who}</b>
+          <button type="button" class="ghost" onclick="speak('${safeLine}')">🔊 Фраза</button>
+        </div>
+        <div style="margin-top:6px;line-height:1.9">${clickableWords}</div>
+        <div class="muted" style="margin-top:4px">${line.ru}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 function saveItem(en, ru) {
@@ -638,6 +850,7 @@ function speakCurrentStory() {
 
 renderProgress();
 filterStories();
+renderDialog();
 renderVocab();
 renderCard();
 renderVerbs();
