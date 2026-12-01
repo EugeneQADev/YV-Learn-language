@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183d32">
+<link rel="manifest" href="manifest.json">
+<title>My English</title>
+<style>
+:root{--green:#183d32;--mint:#e7f0e9;--cream:#f8f7f1;--ink:#20342d;--muted:#6f7f78;--white:#fff;--line:#e4e9e3;--gold:#e5b967}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:20px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}
+.tag{font-size:12px;color:#c9d9cf}
+.greeting{font-size:24px;font-weight:750;margin:8px 0 4px}
+.sub{color:#d5e0d9;font-size:14px}
+.progress{margin-top:16px;background:#ffffff20;border-radius:14px;padding:12px}
+.progressrow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;gap:8px}
+.bar{height:7px;background:#ffffff35;border-radius:10px;overflow:hidden}
+.bar span{display:block;width:15%;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
+main{max-width:760px;margin:auto;padding:18px 16px 104px}
+.section-title{font-size:18px;font-weight:750;margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile,.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 3px 12px #20342d08}
+.tile{min-height:104px;text-align:left;color:var(--ink);cursor:pointer}
+.emoji{font-size:22px}
+.tile b{display:block;margin:8px 0 3px;font-size:15px}
+.tile small,.muted{color:var(--muted);font-size:12px}
+.panel{margin-top:12px}
+.pill{display:inline-block;background:var(--mint);color:var(--green);padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+button,select,input,textarea{font:inherit}
+button.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:650;cursor:pointer}
+button.secondary{background:var(--mint);color:var(--green);border:0;border-radius:12px;padding:10px 12px;font-weight:650;cursor:pointer}
+button.ghost{background:none;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer}
+button.correct{background:#1f6f4a;color:white}
+button.wrong{background:#9e2f2f;color:white}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:150px;border:0;background:none;color:var(--muted);font-size:11px;padding:6px 2px;cursor:pointer}
+nav button.active{color:var(--green);font-weight:750}
+nav span{display:block;font-size:18px;margin-bottom:2px}
+.view{display:none}
+.view.active{display:block}
+.back{border:0;background:none;color:var(--green);font-weight:700;padding:4px 0 10px;cursor:pointer}
+.word{border:1px solid #dce5dd;background:#f8fbf8;border-radius:9px;padding:4px 7px;margin:2px 1px;color:var(--green);cursor:pointer;display:inline-block;line-height:1.35}
+.word.irregular{border-bottom:2px solid var(--gold)}
+.word.selected,.word.in-range{background:var(--green);color:white;border-color:var(--green)}
+.translation{background:var(--mint);padding:13px;border-radius:13px;margin-top:12px}
+.storyline{line-height:2.05;font-size:17px}
+.example{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.example:last-child{border:0}
+input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:white;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row > *{flex:1;min-width:130px}
+.flashcard{perspective:1000px;margin-top:12px}
+.flashcard-inner{min-height:175px;background:var(--mint);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+@media(min-width:640px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">my english<span style="color:#e5b967">.</span></div>
+  <div style="display:flex;align-items:center;gap:8px">
+   <select id="speedSelect" onchange="updateSpeed()" style="width:auto;padding:5px 8px;font-size:12px;border-radius:8px">
+    <option value="0.8">0.8x</option>
+    <option value="1" selected>1.0x</option>
+    <option value="1.15">1.15x</option>
+   </select>
+   <div class="tag">A1 → C1</div>
+  </div>
+ </div>
+ <div class="greeting">Привет! 👋</div>
+ <div class="sub">Чтение, перевод фраз, неправильные глаголы и карточки.</div>
+ <div class="progress">
+  <div class="progressrow"><span>Прогресс</span><b id="progressText">Первый шаг</b></div>
+  <div class="bar"><span id="progressBar"></span></div>
+ </div>
+</header>
+
+<main>
+<section id="home" class="view active">
+ <div class="section-title">Разделы</div>
+ <div class="grid">
+  <button class="tile" onclick="show('reading')"><div class="emoji">📖</div><b>Чтение</b><small>Истории и книги</small></button>
+  <button class="tile" onclick="show('vocab')"><div class="emoji">📚</div><b>Словарь</b><small>Поиск и свои слова</small></button>
+  <button class="tile" onclick="show('cards')"><div class="emoji">🎴</div><b>Карточки</b><small>Повторение слов</small></button>
+  <button class="tile" onclick="show('verbs')"><div class="emoji">⚡</div><b>Глаголы</b><small>V1 · V2 · V3</small></button>
+ </div>
+ <div class="section-title">Быстрый старт</div>
+ <div class="panel">
+  <span class="pill">A2 · STORY</span>
+  <h3 style="margin:10px 0 5px">A Small Change</h3>
+  <p class="muted">Нажимай на слова, выделяй целые фразы или загружай свои тексты и книги.</p>
+  <div class="row">
+   <button class="primary" onclick="show('reading')">Открыть чтение →</button>
+   <button class="secondary" onclick="show('practice')">Практика</button>
+  </div>
+ </div>
+</section>
+
+<section id="reading" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <div class="row" style="margin-top:0">
+  <select id="levelFilter" onchange="filterStories()">
+   <option value="ALL">Все уровни (A1–C1)</option>
+   <option value="A1">A1</option>
+   <option value="A2" selected>A2</option>
+   <option value="B1">B1</option>
+   <option value="B2">B2</option>
+   <option value="C1">C1</option>
+   <option value="CUSTOM">Мои тексты</option>
+  </select>
+  <select id="storySelect" onchange="changeStory()"></select>
+ </div>
+ <div style="margin-top:12px">
+  <span class="pill" id="storyBadge">A2 · STORY</span>
+  <h2 id="storyTitle" style="margin:8px 0 4px">A Small Change</h2>
+ </div>
+ <div class="row">
+  <button id="phraseModeBtn" type="button" class="secondary" onclick="togglePhraseMode()">✂️ Режим фразы: выкл</button>
+  <button type="button" class="ghost" onclick="clearSelection()">Сбросить выделение</button>
+ </div>
+ <div class="panel">
+  <div class="storyline" id="story"></div>
+  <div class="translation" id="wordInfo"><b>Перевод</b><div class="muted">Нажми на слово или включи режим фразы и выбери начало и конец отрезка.</div></div>
+  <div class="row">
+   <button type="button" class="secondary" onclick="speakCurrentStory()">🔊 Озвучить рассказ</button>
+   <button type="button" class="secondary" onclick="prevStory()">← Назад</button>
+   <button type="button" class="primary" onclick="nextStory()">Следующий →</button>
+  </div>
+ </div>
+ <div class="section-title">Перевод рассказа</div>
+ <div class="panel muted" id="storyRu"></div>
+ <div class="section-title">Добавить свой текст или главу книги</div>
+ <div class="panel">
+  <input id="newStoryTitle" placeholder="Название главы или рассказа">
+  <textarea id="newStoryEn" rows="4" placeholder="Вставьте английский текст..." style="margin-top:8px"></textarea>
+  <textarea id="newStoryRu" rows="3" placeholder="Перевод на русский (необязательно)" style="margin-top:8px"></textarea>
+  <button type="button" class="primary" onclick="addCustomStory()" style="margin-top:8px;width:100%">Сохранить в библиотеку</button>
+ </div>
+</section>
+
+<section id="vocab" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <h2>Мой словарь</h2>
+ <div class="panel">
+  <input id="searchWord" placeholder="Поиск по английскому или русскому..." oninput="renderVocab()">
+  <div id="vocabList" style="margin-top:12px"></div>
+ </div>
+ <div class="panel">
+  <b>Добавить слово или фразу</b>
+  <div class="row">
+   <input id="customEn" placeholder="Английский (EN)">
+   <input id="customRu" placeholder="Перевод (RU)">
+   <button class="primary" type="button" onclick="addCustomWord()" style="flex:0 0 auto">Добавить</button>
+  </div>
+ </div>
+ <div class="section-title">Сохранённые (<span id="savedCount">0</span>)</div>
+ <div id="savedList" class="panel muted">Пока нет сохранённых слов и фраз.</div>
+</section>
+
+<section id="cards" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <h2>Карточки слов</h2>
+ <p class="muted">Нажми на карточку, чтобы перевернуть её и проверить перевод.</p>
+ <div class="panel">
+  <div class="row" style="margin-top:0">
+   <button type="button" class="secondary" onclick="prevCard()">← Предыдущая</button>
+   <button type="button" class="secondary" onclick="flipCard()">🔄 Перевернуть</button>
+   <button type="button" class="primary" onclick="nextCard()">Следующая →</button>
+  </div>
+  <div class="flashcard" onclick="flipCard()">
+   <div class="flashcard-inner" id="flashcardBox">
+    <div id="cardFront" style="font-size:22px;font-weight:750"></div>
+    <div id="cardBack" style="font-size:16px;margin-top:10px;display:none"></div>
+   </div>
+  </div>
+  <div class="row">
+   <button type="button" class="secondary" onclick="speakCard()">🔊 Озвучить</button>
+   <button type="button" class="secondary" onclick="saveCurrentCard()">＋ В словарь</button>
+  </div>
+ </div>
+</section>
+
+<section id="verbs" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <h2>Неправильные глаголы</h2>
+ <p class="muted">Золотая полоска под словом в тексте означает неправильный глагол. Здесь собраны формы V1, V2 и V3.</p>
+ <div class="panel">
+  <input id="verbSearch" placeholder="Найти глагол (например: feel, felt, go, went)..." oninput="renderVerbs()">
+  <div id="verbList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section id="practice" class="view">
+ <button class="back" onclick="show('home')">← Главная</button>
+ <h2>Практика</h2>
+ <div class="panel" id="quizBox"></div>
+</section>
+</main>
+
+<nav>
+ <button class="active" data-tab="home" onclick="show('home')"><span>⌂</span>Главная</button>
+ <button data-tab="reading" onclick="show('reading')"><span>📖</span>Чтение</button>
+ <button data-tab="vocab" onclick="show('vocab')"><span>📚</span>Словарь</button>
+ <button data-tab="cards" onclick="show('cards')"><span>🎴</span>Карточки</button>
+ <button data-tab="verbs" onclick="show('verbs')"><span>⚡</span>Глаголы</button>
+</nav>
+
+<script>
+let speechRate = 1;
+function updateSpeed() {
+  speechRate = Number(document.getElementById('speedSelect').value || 1);
+}
+
+const irregularVerbs = [
+  {v1:"be",v2:"was / were",v3:"been",ru:"быть, находиться"},
+  {v1:"become",v2:"became",v3:"become",ru:"становиться"},
+  {v1:"begin",v2:"began",v3:"begun",ru:"начинать"},
+  {v1:"break",v2:"broke",v3:"broken",ru:"ломать, нарушать"},
+  {v1:"bring",v2:"brought",v3:"brought",ru:"приносить"},
+  {v1:"build",v2:"built",v3:"built",ru:"строить"},
+  {v1:"buy",v2:"bought",v3:"bought",ru:"покупать"},
+  {v1:"choose",v2:"chose",v3:"chosen",ru:"выбирать"},
+  {v1:"come",v2:"came",v3:"come",ru:"приходить"},
+  {v1:"do",v2:"did",v3:"done",ru:"делать"},
+  {v1:"drink",v2:"drank",v3:"drunk",ru:"пить"},
+  {v1:"drive",v2:"drove",v3:"driven",ru:"водить машину, ехать"},
+  {v1:"eat",v2:"ate",v3:"eaten",ru:"есть"},
+  {v1:"feel",v2:"felt",v3:"felt",ru:"чувствовать"},
+  {v1:"find",v2:"found",v3:"found",ru:"находить"},
+  {v1:"get",v2:"got",v3:"got / gotten",ru:"получать, становиться"},
+  {v1:"give",v2:"gave",v3:"given",ru:"давать"},
+  {v1:"go",v2:"went",v3:"gone",ru:"идти, ехать"},
+  {v1:"have",v2:"had",v3:"had",ru:"иметь"},
+  {v1:"hear",v2:"heard",v3:"heard",ru:"слышать"},
+  {v1:"keep",v2:"kept",v3:"kept",ru:"хранить, держать"},
+  {v1:"know",v2:"knew",v3:"known",ru:"знать"},
+  {v1:"leave",v2:"left",v3:"left",ru:"уходить, оставлять"},
+  {v1:"make",v2:"made",v3:"made",ru:"делать, создавать"},
+  {v1:"meet",v2:"met",v3:"met",ru:"встречать"},
+  {v1:"read",v2:"read",v3:"read",ru:"читать"},
+  {v1:"say",v2:"said",v3:"said",ru:"говорить, сказать"},
+  {v1:"see",v2:"saw",v3:"seen",ru:"видеть"},
+  {v1:"spend",v2:"spent",v3:"spent",ru:"тратить (время/деньги)"},
+  {v1:"take",v2:"took",v3:"taken",ru:"брать"},
+  {v1:"think",v2:"thought",v3:"thought",ru:"думать"},
+  {v1:"write",v2:"wrote",v3:"written",ru:"писать"}
+];
+
+const formToVerb = {};
+irregularVerbs.forEach(item => {
+  [item.v1, item.v2, item.v3].forEach(group => {
+    group.split('/').forEach(part => {
+      const clean = part.trim().toLowerCase();
+      if (clean && !formToVerb[clean]) formToVerb[clean] = item;
+    });
+  });
+});
+
+const baseDict = {
+  "a":"неопределённый артикль","the":"определённый артикль","to":"частица инфинитива / к, в",
+  "in":"в","on":"на","at":"в / у","of":"из / от","for":"для / в течение","and":"и","but":"но",
+  "not":"не","anna":"Анна","decided":"решила","make":"сделать","small":"маленькое","change":"изменение",
+  "her":"её","daily":"повседневной","life":"жизни","she":"она","used":"раньше","used to":"раньше делал(а)",
+  "wake":"просыпаться","wake up":"просыпаться","up":"вверх / частица фразового глагола","late":"поздно",
+  "always":"всегда","felt":"почувствовал(а)","felt much calmer":"почувствовал(а) себя намного спокойнее",
+  "rushed":"спешащей","now":"теперь","gets":"встаёт","gets up":"встаёт","thirty":"тридцать",
+  "minutes":"минут","earlier":"раньше","prepares":"готовит","breakfast":"завтрак","reads":"читает",
+  "few":"несколько","pages":"страниц","book":"книги","first":"сначала","at first":"сначала",
+  "it":"это","was":"было","easy":"легко","gradually":"постепенно","new":"новая","habit":"привычка",
+  "became":"стала","natural":"естественной","dan":"Дэн","spent":"потратил(а)","hours":"часов",
+  "checking":"проверяя","messages":"сообщения","during":"в течение","morning":"утра","one":"один",
+  "quiet":"тихий","evening":"вечер","realized":"понял(а)","constant":"постоянный","noise":"шум",
+  "broke":"нарушил(а)","concentration":"концентрацию","started":"начал(а)","turning":"выключая",
+  "turning off":"выключая","off":"выключено / прочь","notifications":"уведомления","until":"до",
+  "noon":"полудня","result":"результат","as a result":"в результате","finished":"закончил(а)",
+  "main":"главные","tasks":"задачи","calmer":"спокойнее","much calmer":"намного спокойнее",
+  "tom":"Том","buys":"покупает","fresh":"свежий","bread":"хлеб","every":"каждый","morning":"утро",
+  "walks":"ходит пешком","park":"парк","likes":"нравится","coffee":"кофе",
+  "claire":"Клэр","moved":"переехала","city":"город","missed":"скучала","friends":"друзьям",
+  "found":"нашла","club":"клуб","soon":"вскоре","made":"завела","close":"близких",
+  "liam":"Лиам","took":"взял","short":"короткий","break":"перерыв","work":"работа","went":"пошёл",
+  "walk":"прогулка","came":"вернулся","back":"назад","clear":"ясной","head":"голова",
+  "decision":"решение","rarely":"редко","comes":"приходит","overnight":"сразу / за одну ночь",
+  "consistent":"последовательные","steps":"шаги","shape":"формируют","long-term":"долгосрочные",
+  "outcomes":"результаты"
+};
+
+const defaultStories = [
+  {level:"A1",title:"Morning Coffee",en:"Tom buys fresh bread every morning. He walks to the park and drinks warm coffee.",ru:"Том покупает свежий хлеб каждое утро. Он идёт в парк и пьёт тёплый кофе."},
+  {level:"A2",title:"A Small Change",en:"Anna decided to make a small change in her daily life. She used to wake up late and always felt rushed. Now she gets up thirty minutes earlier, prepares breakfast, and reads a few pages of a book. At first, it was not easy, but gradually the new habit became natural.",ru:"Анна решила изменить свою повседневную жизнь. Раньше она просыпалась поздно и всегда спешила. Теперь она встаёт на тридцать минут раньше, готовит завтрак и читает несколько страниц книги. Сначала это было непросто, но постепенно новая привычка стала естественной."},
+  {level:"B1",title:"Working Less, Focusing More",en:"Dan used to spend two hours checking messages during the morning. One quiet evening, he realized that constant noise broke his concentration. He started turning off notifications until noon. As a result, he finished his main tasks earlier and felt much calmer.",ru:"Дэн раньше тратил два часа на проверку сообщений по утрам. Однажды тихим вечером он понял, что постоянный шум мешает его концентрации. Он начал отключать уведомления до полудня. В результате он закончил главные задачи раньше и почувствовал себя намного спокойнее."},
+  {level:"B2",title:"A New City",en:"When Claire moved to a bigger city, she missed her old friends. She joined a local book club and met people with similar interests. Soon she felt at home and built a new routine.",ru:"Когда Клэр переехала в город побольше, она скучала по старым друзьям. Она вступила в местный книжный клуб и встретила людей со схожими интересами. Вскоре она почувствовала себя как дома и выстроила новый ритм жизни."},
+  {level:"C1",title:"Quiet Momentum",en:"Liam took a short break from work and went for a walk. He came back with a clear head and made a better decision. Consistent steps often shape long-term outcomes more than sudden bursts of effort.",ru:"Лиам сделал короткий перерыв в работе и вышел на прогулку. Он вернулся со светлой головой и принял более удачное решение. Последовательные шаги часто определяют долгосрочный результат сильнее, чем резкие рывки."}
+];
+
+const quizData = [
+  {q:"When I was a child, I ___ wake up late.",opts:["used to","am used to","using to"],ok:0,why:"«Used to + глагол» описывает регулярную привычку в прошлом."},
+  {q:"Yesterday evening Dan ___ much calmer.",opts:["feel","felt","feeling"],ok:1,why:"«Felt» — вторая форма (V2) неправильного глагола feel для прошедшего времени."},
+  {q:"She ___ a new habit last month.",opts:["make","made","making"],ok:1,why:"«Made» — форма Past Simple (V2) от глагола make."}
+];
+
+let saved = JSON.parse(localStorage.getItem('ghMyEnglishSaved') || '[]');
+let customWords = JSON.parse(localStorage.getItem('ghMyEnglishCustom') || '{}');
+let customStories = JSON.parse(localStorage.getItem('ghMyEnglishStories') || '[]');
+let progress = JSON.parse(localStorage.getItem('ghMyEnglishProgress') || '{"pct":15,"label":"Первый шаг"}');
+
+let visibleStories = [...defaultStories, ...customStories];
+let currentStoryIdx = 0;
+let phraseMode = false;
+let rangeStartIdx = null;
+let rangeEndIdx = null;
+let wordTokens = [];
+let cardIdx = 0;
+let cardFlipped = false;
+let quizIdx = 0;
+
+function getAllStories() {
+  return [...defaultStories, ...customStories];
+}
+
+function getDict() {
+  return Object.assign({}, baseDict, customWords);
+}
+
+function bumpProgress(label, delta) {
+  progress.pct = Math.min(100, (progress.pct || 15) + delta);
+  progress.label = label;
+  localStorage.setItem('ghMyEnglishProgress', JSON.stringify(progress));
+  renderProgress();
+}
+
+function renderProgress() {
+  document.getElementById('progressText').textContent = progress.label || 'Первый шаг';
+  document.getElementById('progressBar').style.width = (progress.pct || 15) + '%';
+}
+
+function show(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'vocab') renderVocab();
+  if (id === 'cards') renderCard();
+  if (id === 'verbs') renderVerbs();
+  if (id === 'practice') renderQuiz();
+  window.scrollTo(0, 0);
+}
+
+function filterStories() {
+  const lvl = document.getElementById('levelFilter').value;
+  const all = getAllStories();
+  visibleStories = lvl === 'ALL' ? all : all.filter(s => s.level === lvl);
+  if (!visibleStories.length) visibleStories = all;
+  currentStoryIdx = 0;
+  const sel = document.getElementById('storySelect');
+  sel.innerHTML = visibleStories.map((s, i) => `<option value="${i}">${s.level}: ${s.title}</option>`).join('');
+  changeStory();
+}
+
+function addCustomStory() {
+  const title = document.getElementById('newStoryTitle').value.trim() || 'Моя глава';
+  const en = document.getElementById('newStoryEn').value.trim();
+  const ru = document.getElementById('newStoryRu').value.trim() || 'Перевод не добавлен.';
+  if (!en) return;
+  customStories.unshift({ level: 'CUSTOM', title, en, ru });
+  localStorage.setItem('ghMyEnglishStories', JSON.stringify(customStories));
+  document.getElementById('newStoryTitle').value = '';
+  document.getElementById('newStoryEn').value = '';
+  document.getElementById('newStoryRu').value = '';
+  document.getElementById('levelFilter').value = 'CUSTOM';
+  filterStories();
+}
+
+function changeStory() {
+  currentStoryIdx = Number(document.getElementById('storySelect').value || 0);
+  clearSelection();
+  renderStory();
+}
+
+function prevStory() {
+  currentStoryIdx = (currentStoryIdx - 1 + visibleStories.length) % visibleStories.length;
+  document.getElementById('storySelect').value = String(currentStoryIdx);
+  changeStory();
+}
+
+function nextStory() {
+  currentStoryIdx = (currentStoryIdx + 1) % visibleStories.length;
+  document.getElementById('storySelect').value = String(currentStoryIdx);
+  changeStory();
+  bumpProgress('Читаешь истории', 3);
+}
+
+function togglePhraseMode() {
+  phraseMode = !phraseMode;
+  rangeStartIdx = null;
+  rangeEndIdx = null;
+  document.getElementById('phraseModeBtn').textContent = phraseMode ? '✂️ Режим фразы: вкл' : '✂️ Режим фразы: выкл';
+  renderStory();
+  document.getElementById('wordInfo').innerHTML = phraseMode
+    ? '<b>Режим фразы включён</b><div class="muted">Нажми на первое слово фразы, затем на последнее.</div>'
+    : '<b>Перевод</b><div class="muted">Нажми на слово в рассказе.</div>';
+}
+
+function clearSelection() {
+  rangeStartIdx = null;
+  rangeEndIdx = null;
+  renderStory();
+}
+
+function renderStory() {
+  const st = visibleStories[currentStoryIdx] || defaultStories[0];
+  document.getElementById('storyBadge').textContent = `${st.level} · STORY`;
+  document.getElementById('storyTitle').textContent = st.title;
+  document.getElementById('storyRu').textContent = st.ru;
+
+  wordTokens = [];
+  let wordCounter = 0;
+  const parts = st.en.split(/([A-Za-z']+)/).filter(Boolean);
+  document.getElementById('story').innerHTML = parts.map(tok => {
+    if (/^[A-Za-z']+$/.test(tok)) {
+      const idx = wordCounter++;
+      wordTokens.push({ idx, text: tok });
+      const verb = formToVerb[tok.toLowerCase()];
+      const inRange = (rangeStartIdx !== null && rangeEndIdx !== null && idx >= Math.min(rangeStartIdx, rangeEndIdx) && idx <= Math.max(rangeStartIdx, rangeEndIdx))
+        || (rangeStartIdx !== null && rangeEndIdx === null && idx === rangeStartIdx);
+      const cls = ['word', verb ? 'irregular' : '', inRange ? 'in-range' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" onclick="onWordClick(${idx})">${tok}</button>`;
+    }
+    return tok.replace(/</g, '&lt;');
+  }).join('');
+}
+
+function onWordClick(idx) {
+  if (!phraseMode) {
+    rangeStartIdx = idx;
+    rangeEndIdx = idx;
+    renderStory();
+    showSingleWord(wordTokens[idx].text);
+    return;
+  }
+  if (rangeStartIdx === null || (rangeStartIdx !== null && rangeEndIdx !== null)) {
+    rangeStartIdx = idx;
+    rangeEndIdx = null;
+    renderStory();
+    document.getElementById('wordInfo').innerHTML = `<b>Начало фразы: ${wordTokens[idx].text}</b><div class="muted">Теперь нажми на последнее слово фразы.</div>`;
+    return;
+  }
+  rangeEndIdx = idx;
+  renderStory();
+  const a = Math.min(rangeStartIdx, rangeEndIdx);
+  const b = Math.max(rangeStartIdx, rangeEndIdx);
+  const phrase = wordTokens.slice(a, b + 1).map(w => w.text).join(' ');
+  showPhraseTranslation(phrase);
+}
+
+function showSingleWord(word) {
+  const dict = getDict();
+  const lower = word.toLowerCase();
+  const verb = formToVerb[lower];
+  const tr = dict[lower] || (verb ? `${verb.ru} (форма «${word}»)` : 'Перевод можно добавить в словарь');
+  const safe = word.replace(/'/g, "\\'");
+
+  let verbBlock = '';
+  if (verb) {
+    verbBlock = `<div class="muted" style="margin-top:8px"><b>Неправильный глагол:</b> V1 <b>${verb.v1}</b> · V2 <b>${verb.v2}</b> · V3 <b>${verb.v3}</b> (${verb.ru})</div>`;
+  }
+
+  document.getElementById('wordInfo').innerHTML = `
+    <b>${word}</b>
+    <div style="font-size:18px;color:#183d32;margin:5px 0">${tr}</div>
+    ${verbBlock}
+    <div class="row">
+      <button type="button" class="secondary" onclick="saveItem('${safe}','${tr.replace(/'/g,"\\'")}')">＋ Сохранить</button>
+      <button type="button" class="secondary" onclick="speak('${safe}')">🔊 Слушать</button>
+    </div>
+  `;
+}
+
+function showPhraseTranslation(phrase) {
+  const dict = getDict();
+  const lower = phrase.toLowerCase();
+  const direct = dict[lower];
+  const wordByWord = phrase.split(/\s+/).map(w => {
+    const k = w.toLowerCase();
+    return dict[k] || formToVerb[k]?.ru || w;
+  }).join(' · ');
+  const translationText = direct || `По словам: ${wordByWord}`;
+  const safePhrase = phrase.replace(/'/g, "\\'");
+  const safeTr = translationText.replace(/'/g, "\\'");
+
+  document.getElementById('wordInfo').innerHTML = `
+    <b>Фраза: «${phrase}»</b>
+    <div style="font-size:18px;color:#183d32;margin:5px 0">${translationText}</div>
+    <div class="row">
+      <button type="button" class="secondary" onclick="saveItem('${safePhrase}','${safeTr}')">＋ Сохранить фразу</button>
+      <button type="button" class="secondary" onclick="speak('${safePhrase}')">🔊 Озвучить фразу</button>
+    </div>
+  `;
+}
+
+function saveItem(en, ru) {
+  const key = en.toLowerCase();
+  if (!saved.some(x => x.en.toLowerCase() === key)) {
+    saved.unshift({ en: key, ru });
+    localStorage.setItem('ghMyEnglishSaved', JSON.stringify(saved));
+    bumpProgress('Новое в словаре', 4);
+  }
+  renderVocab();
+}
+
+function removeSaved(idx) {
+  saved.splice(idx, 1);
+  localStorage.setItem('ghMyEnglishSaved', JSON.stringify(saved));
+  renderVocab();
+}
+
+function addCustomWord() {
+  const enEl = document.getElementById('customEn');
+  const ruEl = document.getElementById('customRu');
+  const en = enEl.value.trim().toLowerCase();
+  const ru = ruEl.value.trim();
+  if (!en || !ru) return;
+  customWords[en] = ru;
+  localStorage.setItem('ghMyEnglishCustom', JSON.stringify(customWords));
+  saveItem(en, ru);
+  enEl.value = '';
+  ruEl.value = '';
+}
+
+function renderVocab() {
+  const q = (document.getElementById('searchWord')?.value || '').trim().toLowerCase();
+  const dict = getDict();
+  const list = Object.entries(dict).filter(([en, ru]) => en.toLowerCase().includes(q) || ru.toLowerCase().includes(q));
+  document.getElementById('vocabList').innerHTML = list.slice(0, 60).map(([en, ru]) => {
+    const safe = en.replace(/'/g, "\\'");
+    return `<div class="example"><div><b>${en}</b> — <span>${ru}</span></div><button type="button" class="secondary" style="padding:6px 9px" onclick="speak('${safe}')">🔊</button></div>`;
+  }).join('') || '<div class="muted">Ничего не найдено.</div>';
+
+  document.getElementById('savedCount').textContent = saved.length;
+  document.getElementById('savedList').innerHTML = saved.length
+    ? saved.map((item, i) => `<div class="example"><div><b>${item.en}</b> — <span>${item.ru}</span></div><button type="button" class="ghost" onclick="removeSaved(${i})">✕</button></div>`).join('')
+    : 'Пока нет сохранённых слов и фраз.';
+}
+
+function getCardDeck() {
+  if (saved.length) return saved;
+  return Object.entries(baseDict).slice(0, 20).map(([en, ru]) => ({ en, ru }));
+}
+
+function renderCard() {
+  const deck = getCardDeck();
+  const item = deck[cardIdx % deck.length];
+  cardFlipped = false;
+  document.getElementById('cardFront').textContent = item.en;
+  document.getElementById('cardBack').textContent = item.ru;
+  document.getElementById('cardBack').style.display = 'none';
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('cardBack').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function nextCard() {
+  const deck = getCardDeck();
+  cardIdx = (cardIdx + 1) % deck.length;
+  renderCard();
+}
+
+function prevCard() {
+  const deck = getCardDeck();
+  cardIdx = (cardIdx - 1 + deck.length) % deck.length;
+  renderCard();
+}
+
+function speakCard() {
+  const deck = getCardDeck();
+  speak(deck[cardIdx % deck.length].en);
+}
+
+function saveCurrentCard() {
+  const deck = getCardDeck();
+  const item = deck[cardIdx % deck.length];
+  saveItem(item.en, item.ru);
+}
+
+function renderVerbs() {
+  const q = (document.getElementById('verbSearch')?.value || '').trim().toLowerCase();
+  const filtered = irregularVerbs.filter(v =>
+    v.v1.toLowerCase().includes(q) || v.v2.toLowerCase().includes(q) || v.v3.toLowerCase().includes(q) || v.ru.toLowerCase().includes(q)
+  );
+  document.getElementById('verbList').innerHTML = filtered.map(v => {
+    const safe = `${v.v1}, ${v.v2}, ${v.v3}`.replace(/'/g, "\\'");
+    return `<div class="example"><div><b>${v.v1}</b> — <b>${v.v2}</b> — <b>${v.v3}</b><br><span class="muted">${v.ru}</span></div><button type="button" class="secondary" style="padding:6px 9px" onclick="speak('${safe}')">🔊</button></div>`;
+  }).join('');
+}
+
+function renderQuiz() {
+  const item = quizData[quizIdx % quizData.length];
+  document.getElementById('quizBox').innerHTML = `
+    <p class="muted">Вопрос ${quizIdx + 1} из ${quizData.length}</p>
+    <p style="font-size:16px"><b>${item.q}</b></p>
+    <div style="display:grid;gap:8px">
+      ${item.opts.map((opt, i) => `<button type="button" class="secondary" onclick="checkQuiz(this, ${i === item.ok})">${opt}</button>`).join('')}
+    </div>
+    <p id="quizFeedback" class="muted" style="margin-top:12px">Выбери вариант ответа.</p>
+    <div class="row">
+      <button type="button" class="secondary" onclick="quizIdx=(quizIdx-1+quizData.length)%quizData.length;renderQuiz()">← Назад</button>
+      <button type="button" class="primary" onclick="quizIdx=(quizIdx+1)%quizData.length;renderQuiz()">Следующий →</button>
+    </div>
+  `;
+}
+
+function checkQuiz(btn, isOk) {
+  btn.classList.add(isOk ? 'correct' : 'wrong');
+  document.getElementById('quizFeedback').textContent = isOk
+    ? `Верно! ${quizData[quizIdx].why}`
+    : `Неверно. ${quizData[quizIdx].why}`;
+  if (isOk) bumpProgress('Практика пройдена', 5);
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = speechRate;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function speakCurrentStory() {
+  const st = visibleStories[currentStoryIdx] || defaultStories[0];
+  speak(st.en);
+}
+
+renderProgress();
+filterStories();
+renderVocab();
+renderCard();
+renderVerbs();
+renderQuiz();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
