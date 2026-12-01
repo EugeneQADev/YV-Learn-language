@@ -1,4 +1,5 @@
-const CACHE = 'my-english-gh-v5';
+
+const CACHE = 'my-english-gh-v10';
 const FILES = ['./', './index.html', './manifest.json', './stories.json', './dictionary.json'];
 
 self.addEventListener('install', (event) => {
